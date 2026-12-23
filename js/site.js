@@ -38,10 +38,10 @@
   /* long pages: a small menu that follows the reader, built from the page's own "on this page" links */
   const jump = $('.jump');
   if (jump) {
-    const links = $$('a', jump), secs = links.map(a => $(a.hash)), ftr = $('.ftr');
+    const links = $$('a', jump), secs = links.map(a => $(a.hash)), label = links.map(a => a.dataset.t || a.textContent), ftr = $('.ftr');
     const toc = document.createElement('details');
     toc.className = 'toc'; toc.hidden = true;
-    toc.innerHTML = `<summary><span class="vh">On this page: </span><b></b><small></small></summary><nav aria-label="Sections of this page"><ol>${links.map(a => `<li><a href="${a.hash}">${esc(a.textContent)}</a></li>`).join('')}</ol></nav>`;
+    toc.innerHTML = `<summary><span class="vh">On this page: </span><b></b><small></small></summary><nav aria-label="Sections of this page"><ol>${links.map((a, i) => `<li><a href="${a.hash}">${esc(label[i])}</a></li>`).join('')}</ol></nav>`;
     $('main').after(toc);
     const items = $$('a', toc), name = $('b', toc), num = $('small', toc);
     let cur = -1, queued = false;
@@ -57,7 +57,7 @@
       if (i < 0 || i === cur) return;
       cur = i;
       items.forEach((a, j) => j === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
-      name.textContent = links[i].textContent; num.textContent = `${i + 1} of ${links.length}`;
+      name.textContent = label[i]; num.textContent = `${i + 1} of ${links.length}`;
     };
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(spy); } };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); spy();
@@ -254,7 +254,7 @@
     let slug, opener;
     const fill = s => {
       slug = s; const m = by[s];
-      body.innerHTML = `<div class="pf-head"><div class="oval"><img src="${src(s)}" alt="" width="360" height="360"></div><div><h2 class="t2" id="pf-name">${esc(m.name)}</h2><p>${esc(m.title)}${m.region ? '<br>' + esc(m.region) : ''}</p></div></div>`
+      body.innerHTML = `<div class="pf-head"><div class="oval"><img src="${src(s)}" alt="" width="360" height="360"></div><div><h2 class="t2" id="pf-name">${esc(m.name)}</h2>${m.title || m.region ? `<p>${[m.title, m.region].filter(Boolean).map(esc).join('<br>')}</p>` : ''}</div></div>`
         + (m.bio ? `<p>${esc(m.bio)}</p>` : '<p>Bio to come.</p>')
         + (m.focus.length ? `<h3 class="t4">Focus</h3><ul class="chips">${m.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
         + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join(', ')}</p>` : '')
@@ -283,7 +283,7 @@
       : [...local, ...deal.filter(m => /business development|president/i.test(m.title))];
     return [...new Set(order)].slice(0, 4).map(m => {
       const why = [m.lend.includes(region) && 'covers ' + region, abl && m.fintech && 'fintech and structured credit'].filter(Boolean).join(', ');
-      return mate(m, m.title + (why ? '. ' + why[0].toUpperCase() + why.slice(1) + '.' : ''));
+      return mate(m, [m.title, why && why[0].toUpperCase() + why.slice(1) + '.'].filter(Boolean).join('. ') || 'Investment team');
     }).join('');
   };
 

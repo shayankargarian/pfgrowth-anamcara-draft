@@ -10,7 +10,7 @@ python3 -m http.server 8000
 
 ## Where things are
 
-- `*.html`: seven pages. All copy lives in the pages, including the 248 companies in `portfolio.html`.
+- `*.html`: seven pages. All copy lives in the pages, including the 254 companies in `portfolio.html`.
 - `css/site.css`: colours, type scale and layout. Each section takes a colour with `field` plus `sand`, `coral`, `sage`, `plum` or `inkf`.
 - `js/site.js`: menu, hero film, section menu on the long pages, repayment chart, office map, directory, team profiles, finder and contact form.
 - `js/team-data.js`: profile details for the team dialog, the office map and the finder's suggestions. Names and titles are also in `team.html`, so change both.
