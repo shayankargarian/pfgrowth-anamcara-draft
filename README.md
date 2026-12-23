@@ -15,6 +15,7 @@ python3 -m http.server 8000
 - `js/site.js`: menu, hero film, repayment chart, office map, directory, team profiles, finder and contact form.
 - `js/team-data.js`: profile details for the team dialog, the office map and the finder's suggestions. Names and titles are also in `team.html`, so change both.
 - `v1/`: an earlier version, frozen with its own assets.
+- `v7/`: the version from 23 December 2026 (commit `3689275`), frozen with its own assets so it can be compared with or restored over the pages at the root.
 
 After changing the CSS or JavaScript, raise the `?v=` number in the pages so browsers fetch the new file.
 
