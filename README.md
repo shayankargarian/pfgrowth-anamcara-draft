@@ -12,8 +12,10 @@ python3 -m http.server 8000
 
 - `*.html`: seven pages. All copy lives in the pages, including the 248 companies in `portfolio.html`.
 - `css/site.css`: colours, type scale and layout. Each section takes a colour with `field` plus `sand`, `coral`, `sage`, `plum` or `inkf`.
-- `js/site.js`: menu, hero film, repayment chart, office map, directory, team profiles, finder and contact form.
+- `js/site.js`: menu, hero film, section menu on the long pages, repayment chart, office map, directory, team profiles, finder and contact form.
 - `js/team-data.js`: profile details for the team dialog, the office map and the finder's suggestions. Names and titles are also in `team.html`, so change both.
+- `404.html`: the page GitHub Pages shows for an address that does not exist. It works out the site's root, so its links work from any folder.
+- `compare.html`: a review tool, not part of the site. It shows the previous version (`v7/`) or the original (`v1/`) beside the current pages, either side by side or under a divider you drag, at desktop, tablet or phone width, and keeps scrolling, links and filters in step. It needs to be opened through a web server (as above), not as a file.
 - `v1/`: an earlier version, frozen with its own assets.
 - `v7/`: the version from 23 December 2026 (commit `3689275`), frozen with its own assets so it can be compared with or restored over the pages at the root.
 

@@ -35,6 +35,37 @@
   });
   matchMedia('(min-width:1024px)').addEventListener('change', () => toggleMenu(false));
 
+  /* long pages: a small menu that follows the reader, built from the page's own "on this page" links */
+  const jump = $('.jump');
+  if (jump) {
+    const links = $$('a', jump), secs = links.map(a => $(a.hash)), ftr = $('.ftr');
+    const toc = document.createElement('details');
+    toc.className = 'toc'; toc.hidden = true;
+    toc.innerHTML = `<summary><span class="vh">On this page: </span><b></b><small></small></summary><nav aria-label="Sections of this page"><ol>${links.map(a => `<li><a href="${a.hash}">${esc(a.textContent)}</a></li>`).join('')}</ol></nav>`;
+    $('main').after(toc);
+    const items = $$('a', toc), name = $('b', toc), num = $('small', toc);
+    let cur = -1, queued = false;
+    const spy = () => {
+      queued = false;
+      const line = hdr.offsetHeight + innerHeight * .3;
+      let i = -1;
+      secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= line) i = j; });
+      /* above the first section and beside the footer it steps aside */
+      const off = i < 0 || ftr.getBoundingClientRect().top < innerHeight - 24;
+      if (off && toc.open) toc.open = false;
+      toc.hidden = off;
+      if (i < 0 || i === cur) return;
+      cur = i;
+      items.forEach((a, j) => j === i ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+      name.textContent = links[i].textContent; num.textContent = `${i + 1} of ${links.length}`;
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(spy); } };
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); spy();
+    toc.addEventListener('click', e => { if (e.target.closest('a')) toc.open = false; });
+    addEventListener('click', e => { if (toc.open && !toc.contains(e.target)) toc.open = false; });
+    toc.addEventListener('keydown', e => { if (e.key === 'Escape' && toc.open) { toc.open = false; $('summary', toc).focus(); } });
+  }
+
   /* hero film: the still paints first, the film loads after, and it can be paused */
   const hero = $('.hero'), film = hero && $('video', hero);
   if (film) {
@@ -53,6 +84,15 @@
         film.load(); film.play().catch(() => {});
       };
       document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+      /* off screen or in a background tab the film rests, and picks up again when it is back in view */
+      let seen = true, held = false;
+      const hold = () => {
+        const away = !seen || document.hidden;
+        if (away && !film.paused) { held = true; film.pause(); }
+        else if (!away && held) { held = false; film.play().catch(() => {}); }
+      };
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; hold(); }).observe(hero);
+      document.addEventListener('visibilitychange', hold);
     }
   }
 
@@ -151,7 +191,7 @@
   const dir = $('.dir');
   if (dir) {
     const rows = $$('li', dir).map(el => ({ el, name: $('b', el).textContent.toLowerCase(), r: el.dataset.r.split('|'), s: el.dataset.s.split('|') }));
-    const q = $('#dq'), regs = $$('#freg .pill'), secs = $$('#fsec .pill'), count = $('#count'), more = $('#more'), clear = $('#clear'), none = $('#none');
+    const q = $('#dq'), regs = $$('#freg .fbar'), secs = $$('#fsec .fbar'), count = $('#count'), more = $('#more'), clear = $('#clear'), none = $('#none');
     const st = { region: params.get('region') || '', sector: params.get('sector') || '', q: params.get('q') || '' };
     if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
     if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
@@ -169,12 +209,17 @@
       clear.hidden = !active; none.hidden = on.length > 0;
       count.textContent = on.length === 1 ? '1 company' : `${on.length} companies`;
       press(regs, b => b.dataset.v === st.region); press(secs, b => b.dataset.v === st.sector);
-      regs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 'r') && (!b.dataset.v || x.r.includes(b.dataset.v))).length);
-      secs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 's') && (!b.dataset.v || x.s.includes(b.dataset.v))).length);
+      /* each filter doubles as a bar: how many companies it would leave, given the other filter and the search */
+      const tally = (list, k) => {
+        const n = list.map(b => rows.filter(x => hit(x, k) && x[k].includes(b.dataset.v)).length), top = Math.max(1, ...n);
+        list.forEach((b, i) => { $('small', b).textContent = n[i]; b.style.setProperty('--p', (n[i] / top).toFixed(3)); b.classList.toggle('zero', !n[i]); });
+        list[0].parentElement.classList.toggle('picked', list.some(b => b.getAttribute('aria-pressed') === 'true'));
+      };
+      tally(regs, 'r'); tally(secs, 's');
       setQuery(st);
     };
-    regs.forEach(b => b.addEventListener('click', () => { st.region = b.dataset.v; all = false; run(); }));
-    secs.forEach(b => b.addEventListener('click', () => { st.sector = b.dataset.v; all = false; run(); }));
+    regs.forEach(b => b.addEventListener('click', () => { st.region = st.region === b.dataset.v ? '' : b.dataset.v; all = false; run(); }));
+    secs.forEach(b => b.addEventListener('click', () => { st.sector = st.sector === b.dataset.v ? '' : b.dataset.v; all = false; run(); }));
     q.addEventListener('input', () => { st.q = q.value; all = false; run(); });
     /* the Search key on a phone keyboard: put the keyboard away so the results show */
     q.form.addEventListener('submit', () => q.blur());
@@ -292,10 +337,25 @@
       const v = verdict();
       paint();
       const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
-      res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a><button type="button" class="btn" id="fagain">Start again</button></div></div>
+      /* what follows a first conversation, in the words of the process on the What we do page */
+      const next = v.need ? '' : `<h3 class="t3">What happens next</h3><ol class="next">${[
+        ['First call', 'A quick conversation and a look at your introductory materials, to check basic fit.'],
+        ['Diligence pack', `We sign an NDA and ask for financials${v.abl ? ', company documents and loan book data' : ' and company documents'}.`],
+        ['Term sheet to close', 'New investments need unanimous approval. You then receive a credit-approved term sheet, and funds are available, in most cases, three to five weeks later.']
+      ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
+      const more = (v.abl ? [['asset-backed', 'How asset-backed lending works'], ['process', 'Every step from first call to close']]
+        : v.need ? [['timing', 'Signs that debt fits'], ['compare', 'Growth debt and venture debt compared']]
+        : [['structures', 'Six ways to shape a facility'], ['criteria', 'What PFG looks for']])
+        .map(([h, t]) => `<a class="link" href="growth-debt.html#${h}">${t}</a>`).join('');
+      res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a>${navigator.clipboard ? '<button type="button" class="btn" id="fcopy">Copy link to this result</button>' : ''}<button type="button" class="btn" id="fagain">Start again</button></div><p class="vh" role="status" id="fcopied"></p></div>
+        ${next}<p class="more">${more}</p>
         <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl)}</div>`;
       form.hidden = true; res.hidden = false; step.textContent = 'Your indicative result'; bar.style.width = '100%';
       $('#fagain').addEventListener('click', () => { keys.forEach(k => delete ans[k]); go(0); });
+      $('#fcopy')?.addEventListener('click', e => navigator.clipboard.writeText(location.href).then(() => {
+        const b = e.currentTarget || $('#fcopy'); b.textContent = 'Link copied'; $('#fcopied').textContent = 'Link copied';
+        setTimeout(() => { b.textContent = 'Copy link to this result'; $('#fcopied').textContent = ''; }, 2600);
+      }, () => {}));
       if (move) { $('h2', res).focus({ preventScroll: true }); $('.finder').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
     };
     qs.forEach((q, j) => $$('.opt', q).forEach(o => o.addEventListener('click', () => {
@@ -337,6 +397,14 @@
       $('#again').addEventListener('click', () => { done.hidden = true; contact.hidden = false; $('#name').focus(); });
     });
   }
+
+  /* printing: every folded part opens, then goes back to how it was */
+  let folded = [];
+  addEventListener('beforeprint', () => {
+    folded = $$('details:not([open])').filter(d => !d.matches('.toc'));
+    folded.forEach(d => { if (d.name) { d.dataset.name = d.name; d.removeAttribute('name'); } d.open = true; });
+  });
+  addEventListener('afterprint', () => { folded.forEach(d => { d.open = false; if (d.dataset.name) d.setAttribute('name', d.dataset.name); }); folded = []; });
 
   /* local time in each office */
   const clocks = $$('.now[data-tz]');

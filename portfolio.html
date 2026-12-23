@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F4631'/%3E%3Cpath d='M8 24C8 13 13 8 24 8c0 11-5 16-16 16z' fill='%23F47266'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=v7">
+<link rel="stylesheet" href="css/site.css?v=v8">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -107,12 +107,14 @@
     <form class="find after" role="search" onsubmit="return false">
       <label class="vh" for="dq">Search companies by name</label>
       <input id="dq" type="search" placeholder="Search by name" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
-      <div class="pills" id="freg" role="group" aria-label="Region"><button type="button" class="pill" data-v="" aria-pressed="true">All regions <small></small></button><button type="button" class="pill" data-v="North America" aria-pressed="false">North America <small></small></button><button type="button" class="pill" data-v="Latin America" aria-pressed="false">Latin America <small></small></button><button type="button" class="pill" data-v="Europe" aria-pressed="false">Europe <small></small></button><button type="button" class="pill" data-v="Middle East &amp; North Africa" aria-pressed="false">Middle East &amp; North Africa <small></small></button><button type="button" class="pill" data-v="Asia Pacific" aria-pressed="false">Asia Pacific <small></small></button><button type="button" class="pill" data-v="Australia &amp; New Zealand" aria-pressed="false">Australia &amp; New Zealand <small></small></button></div>
-      <div class="pills" id="fsec" role="group" aria-label="Sector"><button type="button" class="pill" data-v="" aria-pressed="true">All sectors <small></small></button><button type="button" class="pill" data-v="Software &amp; Services" aria-pressed="false">Software &amp; Services <small></small></button><button type="button" class="pill" data-v="Fintech" aria-pressed="false">Fintech <small></small></button><button type="button" class="pill" data-v="Consumer &amp; E-commerce" aria-pressed="false">Consumer &amp; E-commerce <small></small></button><button type="button" class="pill" data-v="Hardware &amp; Systems" aria-pressed="false">Hardware &amp; Systems <small></small></button><button type="button" class="pill" data-v="Healthcare" aria-pressed="false">Healthcare <small></small></button><button type="button" class="pill" data-v="Infrastructure" aria-pressed="false">Infrastructure <small></small></button></div>
+      <div class="facets">
+        <div class="facet" id="freg" role="group" aria-labelledby="freg-l"><h3 id="freg-l">By region</h3><button type="button" class="fbar" data-v="North America" aria-pressed="false" style="--p:1.000"><span>North America</span><small>117</small><i></i></button><button type="button" class="fbar" data-v="Australia &amp; New Zealand" aria-pressed="false" style="--p:0.803"><span>Australia &amp; New Zealand</span><small>94</small><i></i></button><button type="button" class="fbar" data-v="Europe" aria-pressed="false" style="--p:0.120"><span>Europe</span><small>14</small><i></i></button><button type="button" class="fbar" data-v="Middle East &amp; North Africa" aria-pressed="false" style="--p:0.085"><span>Middle East &amp; North Africa</span><small>10</small><i></i></button><button type="button" class="fbar" data-v="Asia Pacific" aria-pressed="false" style="--p:0.085"><span>Asia Pacific</span><small>10</small><i></i></button><button type="button" class="fbar" data-v="Latin America" aria-pressed="false" style="--p:0.043"><span>Latin America</span><small>5</small><i></i></button></div>
+        <div class="facet" id="fsec" role="group" aria-labelledby="fsec-l"><h3 id="fsec-l">By sector</h3><button type="button" class="fbar" data-v="Software &amp; Services" aria-pressed="false" style="--p:1.000"><span>Software &amp; Services</span><small>125</small><i></i></button><button type="button" class="fbar" data-v="Fintech" aria-pressed="false" style="--p:0.256"><span>Fintech</span><small>32</small><i></i></button><button type="button" class="fbar" data-v="Consumer &amp; E-commerce" aria-pressed="false" style="--p:0.240"><span>Consumer &amp; E-commerce</span><small>30</small><i></i></button><button type="button" class="fbar" data-v="Hardware &amp; Systems" aria-pressed="false" style="--p:0.208"><span>Hardware &amp; Systems</span><small>26</small><i></i></button><button type="button" class="fbar" data-v="Healthcare" aria-pressed="false" style="--p:0.192"><span>Healthcare</span><small>24</small><i></i></button><button type="button" class="fbar" data-v="Infrastructure" aria-pressed="false" style="--p:0.104"><span>Infrastructure</span><small>13</small><i></i></button></div>
+      </div>
     </form>
     <div class="dirbar"><p id="count" role="status">248 companies</p><button type="button" class="link" id="clear" style="border:0;background:none" hidden>Clear filters</button></div>
     <ul class="dir">
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>2cloudnine.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>2cloudnine<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>340 basics</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>8e6 Technologies</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>90 seconds</b><span>Software &amp; Services, Asia Pacific</span></li>
@@ -122,29 +124,29 @@
       <li data-r="North America" data-s="Software &amp; Services"><b>ActOn</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Adlib</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Healthcare"><b>Admedus</b><span>Healthcare, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>ailo.io</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>ailo<wbr>.io</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Europe" data-s="Infrastructure"><b>Air wide</b><span>Infrastructure, Europe</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Airsage</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="North America" data-s="Fintech"><b>aliaswire.com</b><span>Fintech, North America</span></li>
+      <li data-r="North America" data-s="Fintech"><b>aliaswire<wbr>.com</b><span>Fintech, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Apaiser</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Api</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Appspace</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>ARC Group</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="North America" data-s="Healthcare"><b>arkoshealth.com</b><span>Healthcare, North America</span></li>
+      <li data-r="North America" data-s="Healthcare"><b>arkoshealth<wbr>.com</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Infrastructure"><b>Arrival</b><span>Infrastructure, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Assia</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Authorit</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>Axi Corp</b><span>Fintech, Australia &amp; New Zealand</span></li>
-      <li data-r="Europe" data-s="Fintech"><b>ayan.co.uk</b><span>Fintech, Europe</span></li>
+      <li data-r="Europe" data-s="Fintech"><b>ayan<wbr>.co<wbr>.uk</b><span>Fintech, Europe</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Azul</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="Latin America" data-s="Fintech"><b>baubap.com</b><span>Fintech, Latin America</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>bayzat.com</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Infrastructure"><b>benthic.com</b><span>Infrastructure, Australia &amp; New Zealand</span></li>
+      <li data-r="Latin America" data-s="Fintech"><b>baubap<wbr>.com</b><span>Fintech, Latin America</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>bayzat<wbr>.com</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Infrastructure"><b>benthic<wbr>.com</b><span>Infrastructure, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Bioject</b><span>Healthcare, North America</span></li>
       <li data-r="Europe" data-s="Software &amp; Services"><b>Bluevenn</b><span>Software &amp; Services, Europe</span></li>
       <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>Borqs</b><span>Software &amp; Services, Asia Pacific</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>Boundless</b><span>Consumer &amp; E-commerce, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>bridgit.com.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>bridgit<wbr>.com<wbr>.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Brosa</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Hardware &amp; Systems"><b>Btimaging</b><span>Hardware &amp; Systems, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Bytemobile</b><span>Software &amp; Services, North America</span></li>
@@ -156,12 +158,12 @@
       <li data-r="Australia &amp; New Zealand" data-s="Infrastructure"><b>CBD Energy</b><span>Infrastructure, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>Chefd</b><span>Consumer &amp; E-commerce, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Clarity</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>cleverhouse.cc</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
-      <li data-r="Latin America" data-s="Infrastructure"><b>cloudcarib.com</b><span>Infrastructure, Latin America</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>cleverhouse<wbr>.cc</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
+      <li data-r="Latin America" data-s="Infrastructure"><b>cloudcarib<wbr>.com</b><span>Infrastructure, Latin America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>CloudStrategem</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Comestri</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>comfi.ai</b><span>Fintech, Middle East &amp; North Africa</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>comtrac.com.au</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>comfi<wbr>.ai</b><span>Fintech, Middle East &amp; North Africa</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>comtrac<wbr>.com<wbr>.au</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Comverge</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Connectandsell</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Infrastructure"><b>Cpacket</b><span>Infrastructure, North America</span></li>
@@ -169,36 +171,36 @@
       <li data-r="North America" data-s="Healthcare"><b>CSI</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Infrastructure"><b>Ctccable</b><span>Infrastructure, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Hardware &amp; Systems"><b>Cycliq</b><span>Hardware &amp; Systems, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>daisee.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>daisee<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Damstra</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Dane technologies</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Datacore</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>Deliveryagent</b><span>Consumer &amp; E-commerce, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Delphix</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Design crowd</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>design.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>design<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Divvydose</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>DNN</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="North America" data-s="Fintech"><b>downpayments.com</b><span>Fintech, North America</span></li>
+      <li data-r="North America" data-s="Fintech"><b>downpayments<wbr>.com</b><span>Fintech, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Edgewave</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Ekit</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Latin America" data-s="Consumer &amp; E-commerce"><b>elenas.co</b><span>Consumer &amp; E-commerce, Latin America</span></li>
+      <li data-r="Latin America" data-s="Consumer &amp; E-commerce"><b>elenas<wbr>.co</b><span>Consumer &amp; E-commerce, Latin America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Employment innovations</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>employmenthero.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>employmenthero<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Energy connect</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Engrain</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Entelo</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Enterworks</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Ento</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>envirosuite.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>envirosuite<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Epicainternational</b><span>Healthcare, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>epx.tech</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="North America" data-s="Software &amp; Services"><b>exchangesolutions.com</b><span>Software &amp; Services, North America</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>epx<wbr>.tech</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="North America" data-s="Software &amp; Services"><b>exchangesolutions<wbr>.com</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Fanplayr</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="North America" data-s=""><b>feedvisor.com</b><span>North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>firstwave.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>fluentcommerce.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>futurerent.com.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
+      <li data-r="North America" data-s=""><b>feedvisor<wbr>.com</b><span>North America</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>firstwave<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>fluentcommerce<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>futurerent<wbr>.com<wbr>.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>GBW</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Gigatronics</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Glamcorner</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
@@ -212,10 +214,10 @@
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Hotdoc</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>HROnboard</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>HungryHungry</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
-      <li data-r="Europe" data-s="Software &amp; Services"><b>hurree.co</b><span>Software &amp; Services, Europe</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>huspy.com</b><span>Fintech, Middle East &amp; North Africa</span></li>
+      <li data-r="Europe" data-s="Software &amp; Services"><b>hurree<wbr>.co</b><span>Software &amp; Services, Europe</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>huspy<wbr>.com</b><span>Fintech, Middle East &amp; North Africa</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Hyro</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>informotion.com.au</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>informotion<wbr>.com<wbr>.au</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Infrastructure"><b>Ingenero</b><span>Infrastructure, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Insite</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Integrated Biometrics</b><span>Hardware &amp; Systems, North America</span></li>
@@ -238,7 +240,7 @@
       <li data-r="Asia Pacific|Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Limitless Technologies</b><span>Consumer &amp; E-commerce, Asia Pacific, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Livenote</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Lucix</b><span>Hardware &amp; Systems, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>madpaws.com.au</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>madpaws<wbr>.com<wbr>.au</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Madwire</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>MailGuard</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Mandoemedia</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
@@ -251,12 +253,12 @@
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Mitchellake</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Mobileaccess</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Mobileum</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="North America" data-s="Consumer &amp; E-commerce|Software &amp; Services"><b>modemobile.com</b><span>Consumer &amp; E-commerce, Software &amp; Services, North America</span></li>
+      <li data-r="North America" data-s="Consumer &amp; E-commerce|Software &amp; Services"><b>modemobile<wbr>.com</b><span>Consumer &amp; E-commerce, Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Mon purse</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>Moola</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Nation builder</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>Near</b><span>Software &amp; Services, Asia Pacific</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>nimble.com.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>nimble<wbr>.com<wbr>.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Europe" data-s="Hardware &amp; Systems"><b>Nomad</b><span>Hardware &amp; Systems, Europe</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Nomos One</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>North American Scientific</b><span>Healthcare, North America</span></li>
@@ -275,7 +277,7 @@
       <li data-r="Australia &amp; New Zealand" data-s="Healthcare"><b>Parnell</b><span>Healthcare, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Pathfire</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Pathmatics</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="Europe" data-s="Software &amp; Services"><b>payzone.co.uk</b><span>Software &amp; Services, Europe</span></li>
+      <li data-r="Europe" data-s="Software &amp; Services"><b>payzone<wbr>.co<wbr>.uk</b><span>Software &amp; Services, Europe</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Penguin Computing</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Perseus</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Pervacio</b><span>Software &amp; Services, North America</span></li>
@@ -290,23 +292,23 @@
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>Rapid Lending Group</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>Rapid loans</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Relativity</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Fintech|Software &amp; Services"><b>remitter.com</b><span>Fintech, Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Fintech|Software &amp; Services"><b>remitter<wbr>.com</b><span>Fintech, Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Retailpro</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Rezdy</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>RFI Group</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>RIO</b><span>Hardware &amp; Systems, North America</span></li>
-      <li data-r="North America" data-s="Hardware &amp; Systems|Software &amp; Services"><b>ripcord.com</b><span>Hardware &amp; Systems, Software &amp; Services, North America</span></li>
+      <li data-r="North America" data-s="Hardware &amp; Systems|Software &amp; Services"><b>ripcord<wbr>.com</b><span>Hardware &amp; Systems, Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>Rockinghorse</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Roller</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="North America" data-s="Healthcare"><b>safeinhome.com</b><span>Healthcare, North America</span></li>
+      <li data-r="North America" data-s="Healthcare"><b>safeinhome<wbr>.com</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Sellpoints</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Sendmail</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Shine</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>silkhaus.com</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
-      <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>silverride.com</b><span>Consumer &amp; E-commerce, North America</span></li>
-      <li data-r="Latin America" data-s="Software &amp; Services"><b>simpliroute.com</b><span>Software &amp; Services, Latin America</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>skai.io</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>skiploans.com.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>silkhaus<wbr>.com</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
+      <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>silverride<wbr>.com</b><span>Consumer &amp; E-commerce, North America</span></li>
+      <li data-r="Latin America" data-s="Software &amp; Services"><b>simpliroute<wbr>.com</b><span>Software &amp; Services, Latin America</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Software &amp; Services"><b>skai<wbr>.io</b><span>Software &amp; Services, Middle East &amp; North Africa</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>skiploans<wbr>.com<wbr>.au</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Fintech"><b>Smartbiz</b><span>Fintech, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Sonicfoundry</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Sonics</b><span>Hardware &amp; Systems, North America</span></li>
@@ -314,16 +316,16 @@
       <li data-r="Australia &amp; New Zealand|Europe" data-s="Fintech"><b>Splend</b><span>Fintech, Australia &amp; New Zealand, Europe</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>St bernard software</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Stackla</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
-      <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>storehub.com</b><span>Software &amp; Services, Asia Pacific</span></li>
+      <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>storehub<wbr>.com</b><span>Software &amp; Services, Asia Pacific</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Stormwind</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Consumer &amp; E-commerce"><b>Stylerunner</b><span>Consumer &amp; E-commerce, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>SURFAIR</b><span>Consumer &amp; E-commerce, North America</span></li>
-      <li data-r="Middle East &amp; North Africa" data-s="Consumer &amp; E-commerce"><b>syarah.com</b><span>Consumer &amp; E-commerce, Middle East &amp; North Africa</span></li>
+      <li data-r="Middle East &amp; North Africa" data-s="Consumer &amp; E-commerce"><b>syarah<wbr>.com</b><span>Consumer &amp; E-commerce, Middle East &amp; North Africa</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Healthcare"><b>Synthesis</b><span>Healthcare, Australia &amp; New Zealand</span></li>
-      <li data-r="Latin America" data-s="Fintech"><b>systemgroupglobal.com</b><span>Fintech, Latin America</span></li>
+      <li data-r="Latin America" data-s="Fintech"><b>systemgroupglobal<wbr>.com</b><span>Fintech, Latin America</span></li>
       <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>Tabby</b><span>Fintech, Middle East &amp; North Africa</span></li>
-      <li data-r="North America" data-s="Software &amp; Services"><b>tapresearch.com</b><span>Software &amp; Services, North America</span></li>
-      <li data-r="North America" data-s="Software &amp; Services"><b>taxfyle.com</b><span>Software &amp; Services, North America</span></li>
+      <li data-r="North America" data-s="Software &amp; Services"><b>tapresearch<wbr>.com</b><span>Software &amp; Services, North America</span></li>
+      <li data-r="North America" data-s="Software &amp; Services"><b>taxfyle<wbr>.com</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Team Snap</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Tolt</b><span>Software &amp; Services, North America</span></li>
       <li data-r="Asia Pacific" data-s="Software &amp; Services"><b>Totallyawesome</b><span>Software &amp; Services, Asia Pacific</span></li>
@@ -334,7 +336,7 @@
       <li data-r="North America" data-s="Software &amp; Services"><b>Trax</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Triad semiconductor</b><span>Hardware &amp; Systems, North America</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>Trion worlds</b><span>Consumer &amp; E-commerce, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>triskelelabs.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>triskelelabs<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Fintech"><b>True Green Group</b><span>Fintech, Australia &amp; New Zealand</span></li>
       <li data-r="Middle East &amp; North Africa" data-s="Fintech"><b>Trukker</b><span>Fintech, Middle East &amp; North Africa</span></li>
       <li data-r="North America" data-s="Hardware &amp; Systems"><b>Ultravision</b><span>Hardware &amp; Systems, North America</span></li>
@@ -342,7 +344,7 @@
       <li data-r="North America" data-s="Healthcare"><b>UpScript Health</b><span>Healthcare, North America</span></li>
       <li data-r="North America" data-s="Consumer &amp; E-commerce"><b>Vacasa</b><span>Consumer &amp; E-commerce, North America</span></li>
       <li data-r="North America" data-s="Infrastructure"><b>Valere</b><span>Infrastructure, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>vamp.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>vamp<wbr>.com</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Vena</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Infrastructure"><b>Vericenter</b><span>Infrastructure, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Vero Cloud</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
@@ -351,7 +353,7 @@
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Viostream</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Software &amp; Services"><b>Weblinc</b><span>Software &amp; Services, North America</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Welltok</b><span>Healthcare, North America</span></li>
-      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Whos On. Location</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
+      <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Whos On<wbr>. Location</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Hardware &amp; Systems"><b>Windlab</b><span>Hardware &amp; Systems, Australia &amp; New Zealand</span></li>
       <li data-r="North America" data-s="Healthcare"><b>Xenogen</b><span>Healthcare, North America</span></li>
       <li data-r="Australia &amp; New Zealand" data-s="Software &amp; Services"><b>Xplor</b><span>Software &amp; Services, Australia &amp; New Zealand</span></li>
@@ -403,7 +405,7 @@
     </div>
   </div>
 </footer>
-<script src="js/team-data.js?v=v7"></script>
-<script src="js/site.js?v=v7"></script>
+<script src="js/team-data.js?v=v8"></script>
+<script src="js/site.js?v=v8"></script>
 </body>
 </html>
