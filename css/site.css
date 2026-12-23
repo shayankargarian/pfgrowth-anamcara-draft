@@ -148,7 +148,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 
 /* full scenes: always shown whole or nearly whole */
 .art{overflow:hidden;background:var(--sand)}
-.art img{width:100%;aspect-ratio:16/9;max-height:max(420px,min(90svh,940px));object-fit:cover;object-position:var(--pos,50% 60%)}
+.art img{width:100%;aspect-ratio:16/9;max-height:max(420px,min(90svh,1300px));object-fit:cover;object-position:var(--pos,50% 60%)}
 @media(max-width:767px){.art img{aspect-ratio:4/3;max-height:none}.art.wide img{aspect-ratio:16/9}}
 .art.swipe{position:relative}
 .hint{display:none}
@@ -220,11 +220,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(min-width:600px){.cases{grid-template-columns:1fr 1fr}}
 @media(min-width:1000px){.cases{grid-template-columns:repeat(3,1fr)}}
 .cases li{border-bottom:1px solid var(--line)}
-.cases a{display:grid;align-content:start;gap:4px;height:100%;padding:22px 0 24px}
+.cases a{display:grid;grid-template-rows:auto 1fr auto;gap:4px;height:100%;padding:22px 0 24px}
 .cases b{font-family:var(--serif);font-weight:300;font-size:clamp(28px,2.7vw,40px);line-height:1.08;letter-spacing:-.02em;font-variation-settings:"opsz" 40}
 .cases span{font-size:15px;line-height:1.5}
-.cases em{font-style:normal;font-weight:400;margin-top:12px;line-height:1.4}
-.cases em::after{content:"→";content:"→" / "";display:inline-block;margin-left:8px;transition:transform .25s var(--ease)}
+.cases em{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-style:normal;font-weight:400;margin-top:12px;line-height:1.4}
+.cases em::after{content:"→";content:"→" / "";flex:none;transition:transform .25s var(--ease)}
 @media(hover:hover){.cases a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.14em}.cases a:hover em::after{transform:translateX(5px)}}
 
 /* partner rows */
@@ -325,6 +325,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(hover:hover){.shape .pick:hover{border-color:var(--fg)}}
 .shape .pick[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .shape .pick[aria-pressed=true] span{display:block}
+.shape .picks{position:relative;padding-bottom:calc(4.5em + 14px)}
+.shape .pick[aria-pressed=true] span{position:absolute;left:0;right:0;bottom:0;height:4.5em;margin:0;padding-inline:19px;color:var(--fg)}
 .plot{position:relative;margin-bottom:14px}
 .shape>*{min-width:0}
 .scrub{position:absolute;inset:auto 0 0;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
@@ -443,7 +445,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .pf-body .btns{margin-top:30px}
 @media(min-width:700px){.profile{margin-top:max(24px,8vh);margin-bottom:auto;max-height:calc(100dvh - max(24px,8vh) - 24px)}}
 .profile .tools button span{margin-inline:4px}
-@media(max-width:419px){.profile .tools button span{display:none}}
+@media(max-width:339px){.profile .tools button span{display:none}}
 @media(max-width:699px){.profile{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;height:92dvh;max-height:92dvh}.profile .sheet{padding-bottom:calc(36px + env(safe-area-inset-bottom))}}
 /* the close button stays in reach on a long bio */
 .profile .tools{position:sticky;top:0;z-index:1;background:var(--paper)}
@@ -594,6 +596,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .find input::-webkit-search-cancel-button{-webkit-appearance:none;width:18px;height:18px;margin-left:12px;cursor:pointer;background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
 .stories .more{margin-top:28px}
 
+/* the finder's heading takes the full width, so all the answers fit on a laptop screen */
+.phero h1.t2{max-width:none}
+/* next steps sit in the finder's narrower column on a wide screen, so they read one per row */
+@media(min-width:1000px) and (max-width:1499px){
+  .next{grid-template-columns:1fr}
+  .next li{display:grid;grid-template-columns:44px 1fr;column-gap:8px;border-bottom:1px solid var(--line)}
+  .next li::before{grid-row:span 2;margin:0}
+}
+
+/* short phones: the whole menu, button included, fits without scrolling */
+@media(max-height:640px) and (orientation:portrait){
+  .menu{padding-block:14px calc(20px + env(safe-area-inset-bottom))}
+  .menu a:not(.btn){font-size:27px;padding:9px 0}.menu .btn{margin-top:20px}
+}
+
 /* motion: scenes drift, the stem grows. Nothing is hidden waiting for a scroll. */
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
@@ -615,6 +632,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}@view-transition{navigation:none}}
 /* forced colours (Windows High Contrast): states and marks that were drawn with backgrounds get system colours */
 @media(forced-colors:active){
+  .shape .pick[aria-pressed=true] span{color:CanvasText}
   .pill[aria-pressed=true],.shape .pick[aria-pressed=true],.opt[aria-pressed=true],.pin[aria-pressed=true] span,.toc a[aria-current]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   .pill[aria-pressed=true] small{opacity:1}
   .fbar i::before{forced-color-adjust:none;background:CanvasText}
@@ -653,4 +671,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
   li,tr,figure,blockquote,.facts>div,.citycard,.rcard{break-inside:avoid}
   h1,h2,h3,summary{break-after:avoid}
   *{animation:none!important;transition:none!important}
+  /* pressed controls lose their fill on paper, so they are set in ink */
+  [aria-pressed=true]{background:none!important;color:#000!important;border-color:#000!important;font-weight:600}
+  .oval,.filters,#contact button{display:none!important}
+  .finddir{display:block}
 }

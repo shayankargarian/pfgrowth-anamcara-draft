@@ -326,14 +326,17 @@
       dlg.scrollTop = 0;
     };
     const tell = () => { const l = shown.map(p => p.dataset.slug), i = l.indexOf(slug); $('#pf-say').textContent = `${by[slug].name}${i < 0 ? '' : `, ${i + 1} of ${l.length}`}`; };
-    const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); dlg.focus({ preventScroll: true }); };
-    const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); tell(); };
+    const open = (s, from) => { if (!Object.hasOwn(by, s)) return; opener = from; fill(s); dlg.showModal(); dlg.focus({ preventScroll: true }); };
+    const step = d => { const l = shown.map(p => p.dataset.slug), had = body.contains(document.activeElement); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); tell(); if (had) dlg.focus({ preventScroll: true }); };
     people.forEach(p => p.addEventListener('click', () => open(p.dataset.slug, p)));
     $('#pf-prev').addEventListener('click', () => step(-1));
     $('#pf-next').addEventListener('click', () => step(1));
     $('#pf-close').addEventListener('click', () => dlg.close());
-    dlg.addEventListener('click', e => e.target === dlg && dlg.close());
-    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+    /* a press that starts and ends outside closes it; the second half of a double-click, or a text selection let go outside, does not */
+    let down;
+    dlg.addEventListener('pointerdown', e => down = e.target);
+    dlg.addEventListener('click', e => e.target === dlg && down === dlg && e.detail < 2 && dlg.close());
+    dlg.addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
     dlg.addEventListener('close', () => {
       setUrl(location.pathname + location.search); $('#pf-say').textContent = '';
       if (opener) { opener.focus({ preventScroll: true }); opener.scrollIntoView({ block: 'nearest' }); }
@@ -409,6 +412,11 @@
       const v = verdict();
       paint();
       const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
+      const like = v.need ? null
+        : v.abl ? (ans.region === 'Middle East & North Africa' ? ['tabby', 'Tabby: a receivables facility for a shopping and financial services app'] : ['kredivo', 'Kredivo: a warehouse facility for a digital credit card'])
+        : ans.use === 'acq' || ans.region === 'Latin America' ? ['suma', 'SUMA: a facility for new markets and acquisitions']
+        : ans.region === 'Australia & New Zealand' ? ['koala', 'Koala: a term loan that grew with the business']
+        : ans.region === 'North America' ? ['divvydose', 'divvyDOSE: a senior term loan with no venture backing'] : null;
       /* what follows a first conversation, in the words of the process on the What we do page */
       const next = v.need ? '' : `<h3 class="t3">What happens if you get in touch</h3><ol class="next" role="list">${[
         ['First call', 'A quick conversation and a look at your introductory materials, to check basic fit.'],
@@ -420,6 +428,7 @@
         : [['structures', 'Six ways to shape a facility'], ['criteria', 'What PFG looks for']])
         .map(([h, t]) => `<a class="link" href="growth-debt.html#${h}">${t}</a>`).join('');
       res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a>${navigator.clipboard ? '<button type="button" class="btn" id="fcopy">Copy link to this result</button>' : ''}<button type="button" class="btn" id="fagain">Start again</button></div><p class="vh" role="status" id="fcopied"></p></div>
+        ${like ? `<h3 class="t3">A company in a similar place</h3><p><a class="link" href="portfolio.html#${like[0]}">${like[1]}</a></p>` : ''}
         ${next}<p class="more">${more}</p>
         <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl, v.need || v.title)}</div>`;
       form.hidden = true; res.hidden = false; step.textContent = 'Your indicative result'; bar.style.width = '100%';
@@ -430,7 +439,8 @@
       }, () => {}));
       if (move) { $('h2', res).focus({ preventScroll: true }); $('.finder').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
     };
-    qs.forEach((q, j) => $$('.opt', q).forEach(o => o.addEventListener('click', () => {
+    qs.forEach((q, j) => $$('.opt', q).forEach(o => o.addEventListener('click', e => {
+      if (e.detail > 1) return;  /* the second half of a double-click would answer the next question */
       ans[keys[j]] = o.dataset.v;
       const next = keys.findIndex(k => !ans[k]);
       paint(); next < 0 ? result() : go(next);
@@ -462,7 +472,12 @@
     contact.addEventListener('submit', e => {
       e.preventDefault();
       const bad = Object.keys(rules).filter(id => !check(id));
-      if (bad.length) return $('#' + bad[0]).focus();
+      if (bad.length) {
+        const el = $('#' + bad[0]), box = $(`label[for=${bad[0]}]`), t = box.getBoundingClientRect().top;
+        el.focus({ preventScroll: true });
+        if (t < hdr.offsetHeight + 8 || t > innerHeight * .6) box.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+        return;
+      }
       const done = $('#done');
       done.innerHTML = `<h2 class="t3" tabindex="-1">This is where the thank-you would appear</h2><p>Nothing was sent, because this is a design mockup. On a live site the enquiry would reach PFG’s general inbox and be passed to someone who covers ${esc(region.value)}, such as:</p><div class="mates">${suggest(region.value, /asset-backed/i.test(msg.value))}</div><button type="button" class="btn" id="again">Back to the form</button>`;
       contact.hidden = true; done.hidden = false; $('h2', done).focus({ preventScroll: true }); done.scrollIntoView({ block: 'start' });
