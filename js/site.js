@@ -1,126 +1,339 @@
-// PFG mockup interactions (original)
-(()=>{const b=document.body;const btn=document.querySelector('.burger');
-if(btn)btn.addEventListener('click',()=>{const o=b.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
-document.querySelectorAll('.overlay a').forEach(a=>a.addEventListener('click',()=>b.classList.remove('open')));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.fx').forEach(el=>io.observe(el));
-const rail=document.querySelector('.rail');if(rail){const links=[...rail.querySelectorAll('a')];
-const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
-const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=secs.indexOf(e.target);links.forEach((l,j)=>l.classList.toggle('on',i===j));rail.classList.toggle('light',!!e.target.dataset.dark)}}),{rootMargin:'-45% 0px -50% 0px'});
-secs.forEach(s=>s&&so.observe(s));}
-document.querySelectorAll('form.mock').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
-// portfolio directory
-const dir=document.getElementById('dir');if(dir&&window.PFG_PORTFOLIO){let reg='All',sec='All';
-const draw=()=>{const list=PFG_PORTFOLIO.filter(c=>(reg==='All'||c.r.includes(reg))&&(sec==='All'||c.s.includes(sec)));
-dir.innerHTML=list.map(c=>`<li><b>${c.n}</b><span>${[...c.r,...c.s].join(' · ')}</span></li>`).join('');
-document.getElementById('count').textContent=`${list.length} companies shown`;};
-const wire=(id,set)=>document.querySelectorAll(`#${id} button`).forEach(x=>x.addEventListener('click',()=>{document.querySelectorAll(`#${id} button`).forEach(y=>y.setAttribute('aria-pressed','false'));x.setAttribute('aria-pressed','true');set(x.dataset.v);draw();}));
-wire('freg',v=>reg=v);wire('fsec',v=>sec=v);draw();}
-})();
-// ===== v3 =====
-(()=>{
-const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.documentElement.classList.add('js');
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-// hero video: still image stays underneath as poster and fallback
-const hero=document.querySelector('.hero'),vid=hero&&hero.querySelector('video');
-if(vid){
-  if(RM){vid.pause();vid.remove();}
-  else{
-    const on=()=>hero.classList.add('playing');
-    vid.addEventListener('playing',on,{once:true});
-    vid.addEventListener('error',()=>vid.remove(),true);
-    // attach sources only after the page has loaded, so the still paints first
-    const start=()=>{const sd=navigator.connection&&navigator.connection.saveData;if(sd)return;
-      [['webm','video/webm'],['mp4','video/mp4']].forEach(([k,t])=>{const u=vid.dataset[k];if(u){const so=document.createElement('source');so.src=u;so.type=t;vid.appendChild(so);}});
-      vid.preload='auto';vid.load();const p=vid.play();if(p&&p.catch)p.catch(()=>{});};
-    if(document.readyState==='complete')setTimeout(start,400);else window.addEventListener('load',()=>setTimeout(start,400),{once:true});
+// Partners for Growth mockup: page behaviour. No dependencies.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const params = new URLSearchParams(location.search);
+  const setQuery = o => {
+    const q = new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+  };
+  const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
+  const team = window.PFG_TEAM || [];
+  const mate = (m, note) => `<a class="mate" href="team.html#p-${m.slug}"><img src="assets/team-illustrated/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
+
+  /* header and phone menu */
+  const hdr = $('.hdr'), menu = $('.menu'), burger = $('.burger');
+  const stick = () => hdr.classList.toggle('stuck', scrollY > 8);
+  addEventListener('scroll', stick, { passive: true }); stick();
+  const rest = $$('main, .ftr');
+  const toggleMenu = open => {
+    document.documentElement.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.inert = !open;
+    rest.forEach(x => x.inert = open);
+  };
+  toggleMenu(false);
+  burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => e.target.closest('a') && toggleMenu(false));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { toggleMenu(false); burger.focus(); }
+  });
+  matchMedia('(min-width:1024px)').addEventListener('change', () => toggleMenu(false));
+
+  /* hero film: the still paints first, the film loads after, and it can be paused */
+  const hero = $('.hero'), film = hero && $('video', hero);
+  if (film) {
+    const pause = $('.pause', hero);
+    if (calm || navigator.connection?.saveData) film.remove();
+    else {
+      const icon = () => {
+        pause.setAttribute('aria-label', film.paused ? 'Play background film' : 'Pause background film');
+        pause.innerHTML = film.paused ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg>';
+      };
+      film.addEventListener('playing', () => { hero.classList.add('playing'); pause.hidden = false; icon(); });
+      film.addEventListener('pause', icon);
+      pause.addEventListener('click', () => film.paused ? film.play() : film.pause());
+      const start = () => {
+        [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => film.append(Object.assign(document.createElement('source'), { src: film.dataset[k], type })));
+        film.load(); film.play().catch(() => {});
+      };
+      document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+    }
   }
-}
-// panels rise as they enter
-const panels=document.querySelectorAll('.pad .panel');
-if(!RM&&'IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.06,rootMargin:'0px 0px -6% 0px'});
-  panels.forEach(p=>{const r=p.getBoundingClientRect();if(r.top<innerHeight)return;p.classList.add('rise');io.observe(p)});
-}
-// partner profiles
-const T=window.PFG_TEAM||[],bySlug={};T.forEach(m=>bySlug[m.slug]=m);
-const dlg=document.getElementById('profile');
-function openProfile(slug,opener){
-  const m=bySlug[slug];if(!m||!dlg)return;
-  const ill=document.querySelector(`.person[data-slug="${slug}"] img`);const img=ill?ill.getAttribute('src'):m.img;
-  let h=`<div class="pf-head"><img src="${esc(img)}" alt="" width="120" height="120"><div><h2 id="pf-name">${esc(m.name)}</h2>${m.title?`<p>${esc(m.title)}</p>`:''}${m.region?`<p class="pf-region">${esc(m.region)}</p>`:''}</div></div>`;
-  if(m.bio){
-    if(m.focus.length)h+=`<span class="label">Focus</span><ul class="chips">${m.focus.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
-    h+=`<p class="pf-bio">${esc(m.bio)}</p>`;
-    if(m.prior.length)h+=`<span class="label">Before PFG</span><ul class="pf-prior">${m.prior.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
-  } else h+=`<p class="pf-bio pf-soon">Bio coming soon.</p>`;
-  h+=`<div class="pf-cta"><a class="btn" href="connect.html">Contact PFG</a><a class="arrow" href="mailto:contact@pfgrowth.com">contact@pfgrowth.com</a></div><p class="note">Enquiries go to PFG's general inbox and are passed to the right person.</p>`;
-  document.getElementById('pf-body').innerHTML=h;
-  dlg._opener=opener||null;
-  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
-  if(history.replaceState)history.replaceState(null,'','#p-'+slug);
-}
-if(dlg){
-  document.querySelectorAll('.person[data-slug]').forEach(b=>b.addEventListener('click',()=>openProfile(b.dataset.slug,b)));
-  const close=()=>{dlg.close?dlg.close():dlg.removeAttribute('open')};
-  dlg.querySelector('.close').addEventListener('click',close);
-  dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
-  dlg.addEventListener('close',()=>{if(history.replaceState)history.replaceState(null,'',location.pathname);if(dlg._opener)dlg._opener.focus({preventScroll:true})});
-  const hm=location.hash.match(/^#p-(.+)$/);if(hm)openProfile(hm[1]);
-}
-// deal flow map
-const map=document.querySelector('.dealmap');
-if(map){
-  const btns=map.querySelectorAll('[data-city]');
-  const show=(c,from)=>{map.querySelectorAll('.citycard').forEach(x=>x.hidden=x.id!=='city-'+c);
-    btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.city===c));
-    const card=document.getElementById('city-'+c);if(card&&from){const r=card.getBoundingClientRect();if(r.bottom>innerHeight)card.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}};
-  btns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.city,b)));
-  map.querySelectorAll('.citycard-close').forEach(b=>b.addEventListener('click',()=>{b.closest('.citycard').hidden=true;btns.forEach(x=>x.setAttribute('aria-pressed','false'))}));
-}
-// facility finder
-const f=document.getElementById('finder');
-if(f){
-  const qs=[...f.querySelectorAll('.fq')],ans={};let i=0;
-  const step=document.querySelector('.fstep'),bar=document.querySelector('.fprog i'),res=document.getElementById('fresult');
-  const back=document.createElement('button');back.type='button';back.className='pill fback';back.textContent='← Back';
-  const go=n=>{i=n;qs.forEach((q,j)=>q.classList.toggle('cur',j===i));step.textContent=`Question ${i+1} of ${qs.length}`;bar.style.width=((i+1)/qs.length*100)+'%';
-    if(i>0)qs[i].appendChild(back);else back.remove();const first=qs[i].querySelector('.opt');if(first&&n>0)first.focus({preventScroll:true});};
-  back.addEventListener('click',()=>go(Math.max(0,i-1)));
-  qs.forEach((q,j)=>q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
-    q.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));o.setAttribute('aria-pressed','true');ans[q.dataset.q]=o.dataset.v;
-    setTimeout(()=>{if(j<qs.length-1)go(j+1);else result();},RM?0:180);
-  })));
-  function result(){
-    const {stage,rev,use,region}=ans;let kind,title,why,fit;
-    if(stage==='lender'||use==='book'||rev==='assets'){kind='abl';title='Asset-backed or warehouse facility';
-      why='Lenders and fintech originators often scale fastest with a facility that funds a specific pool of loans or receivables.';
-      fit=['Asset portfolios of $5MM or more','Warehouse facilities across many currencies, asset classes and jurisdictions','Loans of $1 to 50MM'];
-      if(rev==='lt5'&&stage!=='lender')why+=' A book under $5MM may be early for PFG\'s usual range, so start with a conversation.';}
-    else if(stage==='pre'||rev==='lt5'){kind='talk';title='Talk to us first';
-      why='PFG usually backs post-revenue companies with $5 to 150MM in revenue. Earlier than that, a conversation is the best next step.';
-      fit=['Growth debt is offered at any post-revenue stage','PFG\'s usual revenue range is $5 to 150MM'];}
-    else if(rev==='gt150'){kind='talk';title='Talk to us about a tailored structure';
-      why='Above $150MM in revenue sits outside PFG\'s usual published range, so the team would need to look at your situation directly.';
-      fit=['Loans of $1 to 50MM','Term loans, lines of credit, royalty or revenue-based finance'];}
-    else{kind='gd';title='Growth debt';
-      why=use==='acq'?'Growth debt can help fund an acquisition while limiting dilution, sized to your trajectory.':use==='buffer'?'Growth debt can provide a buffer for the unexpected, structured around your cash flow.':'Growth debt can fund product, sales and marketing or new markets, and is cheaper than equity.';
-      fit=['Loans of $1 to 50MM for companies with $5 to 150MM in revenue','Term loans, lines of credit, royalty or revenue-based finance','Security over assets, warrants or conversion, and financial covenants are usual'];}
-    let pool=T.filter(m=>m.deal&&m.lend.includes(region));
-    if(kind==='abl'){const ft=T.filter(m=>m.deal&&m.fintech);pool=[...pool.filter(m=>m.fintech),...ft,...pool];}
-    pool=[...new Set(pool)];
-    if(pool.length<2){const lead=T.filter(m=>/business development|president|ceo/i.test(m.title));pool=[...pool,...lead.filter(m=>!pool.includes(m))];}
-    pool=pool.slice(0,4);
-    const card=m=>{const ill=`assets/team-illustrated/${m.slug}.webp`;return `<a class="mate" href="team.html#p-${m.slug}"><img src="${ill}" alt="" width="64" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(m.title)}</span>${m.region?`<span style="opacity:.7">${esc(m.region)}</span>`:''}</span></a>`};
-    res.innerHTML=`<div class="rcard"><span class="label">Suggested direction</span><h2>${title}</h2><p>${why}</p><ul>${fit.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-    <h3 class="med" style="margin-top:26px">People to talk to first</h3><p class="small" style="opacity:.75">Matched on ${esc(region)}${kind==='abl'?' and fintech or structured credit focus':''}, from the team page.</p>
-    <div class="mates">${pool.map(card).join('')}</div>
-    <div class="factions"><a class="btn" href="connect.html">Contact PFG</a><button type="button" class="pill frestart" style="border-color:rgba(47,70,49,.35)">Start again</button></div>`;
-    f.hidden=true;res.hidden=false;step.textContent='Your indicative result';bar.style.width='100%';
-    res.querySelector('.frestart').addEventListener('click',()=>{Object.keys(ans).forEach(k=>delete ans[k]);f.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));res.hidden=true;f.hidden=false;go(0);});
-    res.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+
+  /* repayment shapes: share of a 36-month loan outstanding */
+  const shape = $('.shape');
+  if (shape) {
+    const N = 36;
+    const S = {
+      even: { name: 'Even repayments', f: m => 100 * (1 - m / N) },
+      io: { name: 'Interest-only start', f: m => m <= 6 ? 100 : 100 * (1 - (m - 6) / 30) },
+      bullet: { name: 'Bullet', f: m => m < N ? 100 : 0 },
+      tranche: { name: 'Tranches', f: m => m < 9 ? 50 : 100 * (1 - (m - 9) / 27) }
+    };
+    const L = 44, R = 10, T = 12, B = 44;
+    let W = 720, H = 400;
+    const x = m => L + m / N * (W - L - R), y = v => T + (1 - v / 100) * (H - T - B);
+    const path = k => {
+      const p = [];
+      for (let m = 0; m <= N; m++) {
+        if (k === 'bullet' && m === N) p.push([x(m), y(100)]);
+        if (k === 'tranche' && m === 9) p.push([x(m), y(50)]);
+        p.push([x(m), y(S[k].f(m))]);
+      }
+      return 'M' + p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L');
+    };
+    const plot = $('.plot', shape), picks = $$('.pick', shape), tip = $('.tip', shape);
+    let cur = 'even', at = 18;
+    const svg = $('svg', plot);
+    const draw = () => {
+      svg.innerHTML = [0, 50, 100].map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${v}%</text>`).join('')
+        + [0, 12, 24, 36].map(m => `<text x="${x(m)}" y="${H - 16}" text-anchor="${m === 36 ? 'end' : m ? 'middle' : 'start'}">${m ? (W < 380 ? m + ' mo' : 'Month ' + m) : 'Closing'}</text>`).join('')
+        + `<path class="areaf" d="${path(cur)}L${x(N)} ${y(0)}L${x(0)} ${y(0)}Z"/>`
+        + Object.keys(S).filter(k => k !== cur).map(k => `<path class="ghost" d="${path(k)}"/>`).join('')
+        + `<path class="main" d="${path(cur)}"/><g class="hover" hidden></g>`;
+      picks.forEach(p => p.setAttribute('aria-pressed', p.dataset.k === cur));
+    };
+    const show = m => {
+      at = Math.max(0, Math.min(N, m));
+      const g = $('.hover', svg), v = S[cur].f(at);
+      g.removeAttribute('hidden');
+      g.innerHTML = `<line class="cross" x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${y(0)}"/><circle class="dot" r="6" cx="${x(at)}" cy="${y(v)}"/>`;
+      tip.hidden = false;
+      tip.innerHTML = `<div class="on"><span>${at ? 'Month ' + at : 'Closing'}</span></div>` + Object.entries(S).map(([k, s]) => `<div class="${k === cur ? 'on' : ''}"><span>${s.name}</span><b>${Math.round(s.f(at))}%</b></div>`).join('');
+      const px = x(at) / W * plot.clientWidth, w = tip.offsetWidth;
+      tip.style.left = (px + w + 20 > plot.clientWidth ? Math.max(0, px - w - 16) : px + 16) + 'px';
+    };
+    const hide = () => { tip.hidden = true; $('.hover', svg)?.setAttribute('hidden', ''); };
+    picks.forEach(p => p.addEventListener('click', () => { cur = p.dataset.k; draw(); hide(); }));
+    svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * N)); });
+    svg.addEventListener('pointerleave', hide);
+    svg.addEventListener('focus', () => show(at));
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); show(at + d); }
+    });
+    /* drawn at its real size, so the labels stay readable on a phone */
+    new ResizeObserver(() => {
+      const w = Math.round(plot.clientWidth);
+      if (!w || w === W && svg.hasChildNodes()) return;
+      W = w; H = Math.round(Math.max(250, Math.min(420, w * .56)));
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+      draw(); hide();
+    }).observe(plot);
+    draw();
   }
-  go(0);
-}
+
+  /* office map */
+  const map = $('.office-map');
+  if (map) {
+    const here = { tiburon: [], boston: ['Boston'], miami: ['Miami'], saopaulo: [], dubai: ['Dubai'], sydney: ['Sydney'] };
+    const pins = $$('.pin', map), cards = $$('.citycard', map);
+    cards.forEach(c => {
+      const who = team.filter(m => here[c.dataset.city].some(n => m.region.includes(n)));
+      if (who.length) $('.who', c).innerHTML = '<h4>People based here</h4><div class="mates">' + who.map(m => mate(m)).join('') + '</div>';
+    });
+    const pick = city => { press(pins, p => p.dataset.city === city); cards.forEach(c => c.hidden = c.dataset.city !== city); };
+    const centre = (city, behavior) => { const p = pins.find(p => p.dataset.city === city), box = $('.mapscroll', map); box.scrollTo({ left: p.offsetLeft - box.clientWidth / 2, behavior }); };
+    pins.forEach(p => p.addEventListener('click', () => {
+      pick(p.dataset.city); centre(p.dataset.city, calm ? 'auto' : 'smooth');
+      const c = cards.find(c => !c.hidden);
+      if (c.getBoundingClientRect().top > innerHeight - 160) c.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    }));
+    pick('sydney'); centre('sydney', 'auto');
+  }
+
+  /* open a story straight from a link such as portfolio.html#tabby */
+  const openStory = () => { const d = document.getElementById(location.hash.slice(1)); if (d?.matches('details')) d.open = true; };
+  addEventListener('hashchange', openStory); openStory();
+
+  /* directory: search, region and sector, all kept in the address bar */
+  const dir = $('.dir');
+  if (dir) {
+    const rows = $$('li', dir).map(el => ({ el, name: $('b', el).textContent.toLowerCase(), r: el.dataset.r.split('|'), s: el.dataset.s.split('|') }));
+    const q = $('#dq'), regs = $$('#freg .pill'), secs = $$('#fsec .pill'), count = $('#count'), more = $('#more'), clear = $('#clear'), none = $('#none');
+    const st = { region: params.get('region') || '', sector: params.get('sector') || '', q: params.get('q') || '' };
+    if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
+    if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
+    let all = false;
+    q.value = st.q;
+    const run = () => {
+      const t = st.q.trim().toLowerCase();
+      const hit = (x, skip) => (!t || x.name.includes(t)) && (skip === 'r' || !st.region || x.r.includes(st.region)) && (skip === 's' || !st.sector || x.s.includes(st.sector));
+      const on = rows.filter(x => hit(x));
+      dir.replaceChildren(...on.map(x => x.el));
+      const active = st.region || st.sector || t;
+      const short = !all && on.length > 48;
+      dir.classList.toggle('short', short);
+      more.hidden = !short; more.textContent = `Show all ${on.length} companies`;
+      clear.hidden = !active; none.hidden = on.length > 0;
+      count.textContent = on.length === 1 ? '1 company' : `${on.length} companies`;
+      press(regs, b => b.dataset.v === st.region); press(secs, b => b.dataset.v === st.sector);
+      regs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 'r') && (!b.dataset.v || x.r.includes(b.dataset.v))).length);
+      secs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 's') && (!b.dataset.v || x.s.includes(b.dataset.v))).length);
+      setQuery(st);
+    };
+    regs.forEach(b => b.addEventListener('click', () => { st.region = b.dataset.v; all = false; run(); }));
+    secs.forEach(b => b.addEventListener('click', () => { st.sector = b.dataset.v; all = false; run(); }));
+    q.addEventListener('input', () => { st.q = q.value; all = false; run(); });
+    more.addEventListener('click', () => { all = true; run(); const next = $$('li', dir)[40]; next.tabIndex = -1; next.focus({ preventScroll: true }); });
+    clear.addEventListener('click', () => { st.region = st.sector = st.q = q.value = ''; all = false; run(); q.focus(); });
+    run();
+  }
+
+  /* team: filters, photo toggle, profiles */
+  const grid = $('.team');
+  if (grid) {
+    const people = $$('.person', grid), by = Object.fromEntries(team.map(m => [m.slug, m]));
+    const tabs = $$('#fteam .pill'), num = $('#tcount');
+    const match = { all: () => true, deal: m => m.deal, ops: m => !m.deal };
+    let shown = people;
+    tabs.forEach(b => {
+      const f = match[b.dataset.v] || (m => m.deal && m.lend.includes(b.dataset.v));
+      $('small', b).textContent = team.filter(f).length;
+      b.addEventListener('click', () => {
+        shown = people.filter(p => { const ok = f(by[p.dataset.slug]); p.parentElement.hidden = !ok; return ok; });
+        press(tabs, t => t === b);
+        num.textContent = shown.length === 1 ? '1 person shown' : `${shown.length} people shown`;
+      });
+    });
+    const photo = $('#photos');
+    const src = slug => `assets/${photo.getAttribute('aria-pressed') === 'true' ? 'team' : 'team-illustrated'}/${slug}.webp`;
+    photo.addEventListener('click', () => {
+      photo.setAttribute('aria-pressed', photo.getAttribute('aria-pressed') !== 'true');
+      people.forEach(p => $('img', p).src = src(p.dataset.slug));
+    });
+    const dlg = $('#profile'), body = $('#pf-body');
+    let slug, opener;
+    const fill = s => {
+      slug = s; const m = by[s];
+      body.innerHTML = `<div class="pf-head"><div class="oval"><img src="${src(s)}" alt="" width="360" height="360"></div><div><h2 class="t2" id="pf-name">${esc(m.name)}</h2><p>${esc(m.title)}${m.region ? '<br>' + esc(m.region) : ''}</p></div></div>`
+        + (m.bio ? `<p>${esc(m.bio)}</p>` : '<p>Bio to come.</p>')
+        + (m.focus.length ? `<h3 class="t4">Focus</h3><ul class="chips">${m.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
+        + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join(', ')}</p>` : '')
+        + `<div class="btns"><a class="btn solid" href="connect.html${m.lend[0] ? '?region=' + encodeURIComponent(m.lend[0]) : ''}">Contact PFG</a></div>`;
+      history.replaceState(null, '', '#p-' + s);
+      dlg.scrollTop = 0;
+    };
+    const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); };
+    const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); };
+    people.forEach(p => p.addEventListener('click', () => open(p.dataset.slug, p)));
+    $('#pf-prev').addEventListener('click', () => step(-1));
+    $('#pf-next').addEventListener('click', () => step(1));
+    $('#pf-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => e.target === dlg && dlg.close());
+    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+    dlg.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search); opener?.focus({ preventScroll: true }); });
+    const h = location.hash.match(/^#p-(.+)$/);
+    if (h) open(h[1], people.find(p => p.dataset.slug === h[1]));
+  }
+
+  /* who to talk to: people whose public bio covers the region, fintech specialists first for asset-backed needs */
+  const suggest = (region, abl) => {
+    const deal = team.filter(m => m.deal), local = deal.filter(m => m.lend.includes(region));
+    const order = abl
+      ? [...local.filter(m => m.fintech), ...deal.filter(m => m.fintech), ...local]
+      : [...local, ...deal.filter(m => /business development|president/i.test(m.title))];
+    return [...new Set(order)].slice(0, 4).map(m => {
+      const why = [m.lend.includes(region) && 'covers ' + region, abl && m.fintech && 'fintech and structured credit'].filter(Boolean).join(', ');
+      return mate(m, m.title + (why ? '. ' + why[0].toUpperCase() + why.slice(1) + '.' : ''));
+    }).join('');
+  };
+
+  /* facility finder */
+  const form = $('#finder');
+  if (form) {
+    const qs = $$('.fq', form), keys = qs.map(q => q.dataset.q), ans = {};
+    const step = $('.fstep'), bar = $('.fprog i'), res = $('#fresult'), back = $('#fback'), log = $$('.sofar li');
+    const label = k => $(`.fq[data-q=${k}] .opt[data-v="${CSS.escape(ans[k])}"]`, form)?.textContent;
+    let i = 0;
+    const paint = () => {
+      keys.forEach((k, j) => {
+        press($$('.opt', qs[j]), o => o.dataset.v === ans[k]);
+        const b = $('button', log[j]); $('b', b).textContent = label(k) || 'Not answered'; b.disabled = !ans[k];
+      });
+      setQuery(ans);
+    };
+    const go = (n, focus = true) => {
+      i = n; form.hidden = false; res.hidden = true;
+      qs.forEach((q, j) => q.classList.toggle('cur', j === n));
+      step.textContent = `Question ${n + 1} of ${qs.length}`;
+      bar.style.width = (n + 1) / (qs.length + 1) * 100 + '%';
+      back.hidden = n === 0;
+      paint();
+      if (focus) $('.opt[aria-pressed=true], .opt', qs[n]).focus({ preventScroll: true });
+    };
+    const verdict = () => {
+      const { stage, rev, use } = ans;
+      if (stage === 'lender' || use === 'book' || rev === 'assets') return {
+        abl: true, title: 'Asset-backed or warehouse facility',
+        why: 'Lenders and fintech originators often scale fastest with a facility that funds a specific pool of loans or receivables, and grows as the pool grows.' + (rev === 'lt5' ? ' A book under $5MM may be early for PFG’s usual range, so start with a conversation.' : ''),
+        fit: ['Asset portfolios of $5MM or more', 'Loans of $1 to 50MM', 'Expect questions on loan book performance, collections and first-loss capital']
+      };
+      if (stage === 'pre' || rev === 'lt5') return {
+        title: 'It may be early for debt', need: 'Whether debt suits us yet',
+        why: 'PFG usually backs companies with $5 to 150MM in revenue. Before revenue is established, equity is often the more patient option. A conversation now still helps you plan.',
+        fit: ['Growth debt is offered at any post-revenue stage', 'Signals that help: recurring revenue, healthy margins and a clear use for the money']
+      };
+      if (rev === 'gt150') return {
+        title: 'A tailored structure',
+        why: 'Above $150MM in revenue sits outside PFG’s usual published range, so the team would need to look at your situation directly.',
+        fit: ['Loans of $1 to 50MM', 'Term loans, lines of credit, royalty or revenue-based finance']
+      };
+      return {
+        title: 'Growth debt',
+        why: { acq: 'Growth debt can fund an acquisition while limiting dilution, sized to your trajectory.', buffer: 'Growth debt can provide a buffer for the unexpected, structured around your cash flow.' }[use] || 'Growth debt can fund product, sales and marketing or new markets, and is cheaper than equity.',
+        fit: ['Loans of $1 to 50MM for companies with $5 to 150MM in revenue', 'Term loans, lines of credit, royalty or revenue-based finance', 'Security over assets, warrants or conversion, and financial covenants are usual']
+      };
+    };
+    const result = (move = true) => {
+      const v = verdict();
+      paint();
+      const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
+      res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a><button type="button" class="btn" id="fagain">Start again</button></div></div>
+        <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl)}</div>`;
+      form.hidden = true; res.hidden = false; step.textContent = 'Your indicative result'; bar.style.width = '100%';
+      $('#fagain').addEventListener('click', () => { keys.forEach(k => delete ans[k]); go(0); });
+      if (move) { $('h2', res).focus({ preventScroll: true }); $('.finder').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
+    };
+    qs.forEach((q, j) => $$('.opt', q).forEach(o => o.addEventListener('click', () => {
+      ans[keys[j]] = o.dataset.v;
+      const next = keys.findIndex(k => !ans[k]);
+      paint(); next < 0 ? result() : go(next);
+    })));
+    back.addEventListener('click', () => go(i - 1));
+    log.forEach((li, j) => $('button', li).addEventListener('click', () => go(j)));
+    keys.forEach((k, j) => { const v = params.get(k); if (v && $$('.opt', qs[j]).some(o => o.dataset.v === v)) ans[k] = v; });
+    const first = keys.findIndex(k => !ans[k]);
+    first < 0 ? result(false) : go(first, false);
+  }
+
+  /* contact form: checks the fields, then shows what would happen. Sends nothing. */
+  const contact = $('#contact');
+  if (contact) {
+    const region = $('#region'), msg = $('#message'), need = params.get('need');
+    if ([...region.options].some(o => o.value === params.get('region'))) region.value = params.get('region');
+    if (need) msg.value = `We would like to talk about: ${need.slice(0, 80)}. `;
+    const rules = {
+      name: v => v.trim() ? '' : 'Add your name so we know who to reply to.',
+      email: v => /^\S+@\S+\.\S+$/.test(v) ? '' : 'Add an email address like name@company.com.',
+      region: v => v ? '' : 'Choose the region you mainly operate in.'
+    };
+    const check = id => {
+      const el = $('#' + id), text = rules[id](el.value), err = $(`#${id}-err`);
+      err.textContent = text; err.hidden = !text; el.setAttribute('aria-invalid', !!text);
+      return !text;
+    };
+    Object.keys(rules).forEach(id => $('#' + id).addEventListener('input', () => $('#' + id).hasAttribute('aria-invalid') && check(id)));
+    contact.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = Object.keys(rules).filter(id => !check(id));
+      if (bad.length) return $('#' + bad[0]).focus();
+      const done = $('#done');
+      done.innerHTML = `<h2 class="t3" tabindex="-1">This is where the thank-you would appear</h2><p>Nothing was sent, because this is a design mockup. On a live site the enquiry would reach PFG’s general inbox and be passed to someone who covers ${esc(region.value)}, such as:</p><div class="mates">${suggest(region.value, /asset-backed/i.test(msg.value))}</div><button type="button" class="btn" id="again">Back to the form</button>`;
+      contact.hidden = true; done.hidden = false; $('h2', done).focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+      $('#again').addEventListener('click', () => { done.hidden = true; contact.hidden = false; $('#name').focus(); });
+    });
+  }
+
+  /* local time in each office */
+  const clocks = $$('.now[data-tz]');
+  if (clocks.length) {
+    const tick = () => clocks.forEach(c => c.textContent = new Intl.DateTimeFormat('en-AU', { timeZone: c.dataset.tz, weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date()));
+    tick(); setInterval(tick, 20000);
+  }
 })();

@@ -1,3 +1,25 @@
 # PFG in an Anam Cara-style vibe: draft mockup
 
 Internal design mockup. Not affiliated with or approved by Partners for Growth. noindex, robots Disallow.
+
+Plain HTML, CSS and JavaScript. There is no build step and nothing to install:
+
+```bash
+python3 -m http.server 8000
+```
+
+## Where things are
+
+- `*.html`: seven pages. All copy lives in the pages, including the 248 companies in `portfolio.html`.
+- `css/site.css`: colours, type scale and layout. Each section takes a colour with `field` plus `sand`, `coral`, `sage`, `plum` or `inkf`.
+- `js/site.js`: menu, hero film, repayment chart, office map, directory, team profiles, finder and contact form.
+- `js/team-data.js`: profile details for the team dialog, the office map and the finder's suggestions. Names and titles are also in `team.html`, so change both.
+- `v1/`: an earlier version, frozen with its own assets.
+
+After changing the CSS or JavaScript, raise the `?v=` number in the pages so browsers fetch the new file.
+
+## Content rules
+
+- Facts come from PFG's public website. Quotes are word for word from its published case studies, with its compensation note.
+- The contact form sends and stores nothing. The finder's result is indicative and says so.
+- The repayment chart is an illustration, not PFG terms.
