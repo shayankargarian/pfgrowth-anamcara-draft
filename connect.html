@@ -7,10 +7,13 @@
 <title>Connect · Partners for Growth (internal mockup)</title>
 <meta name="description" content="Contact Partners for Growth and find the right office (internal mockup).">
 <meta name="theme-color" content="#FFFADE">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="PFG mockup">
+<link rel="apple-touch-icon" href="assets/brand/touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F4631'/%3E%3Cpath d='M8 24C8 13 13 8 24 8c0 11-5 16-16 16z' fill='%23F47266'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=v6">
+<link rel="stylesheet" href="css/site.css?v=v7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -51,9 +54,9 @@
     <div>
       <form class="form" id="contact" novalidate>
         <div class="two">
-          <div class="f"><label for="name">Name</label><input id="name" autocomplete="off" required aria-describedby="name-err"><p class="err" id="name-err" hidden></p></div>
-          <div class="f"><label for="email">Work email</label><input id="email" type="email" autocomplete="off" required aria-describedby="email-err"><p class="err" id="email-err" hidden></p></div>
-          <div class="f"><label for="company">Company (optional)</label><input id="company" autocomplete="off"></div>
+          <div class="f"><label for="name">Name</label><input id="name" autocomplete="name" autocapitalize="words" required aria-describedby="name-err"><p class="err" id="name-err" hidden></p></div>
+          <div class="f"><label for="email">Work email</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="email-err"><p class="err" id="email-err" hidden></p></div>
+          <div class="f"><label for="company">Company (optional)</label><input id="company" autocomplete="organization" autocapitalize="words"></div>
           <div class="f"><label for="region">Region</label><select id="region" required aria-describedby="region-err"><option value="">Choose a region</option><option>North America</option><option>Latin America</option><option>Europe</option><option>Middle East &amp; North Africa</option><option>Asia Pacific</option><option>Australia &amp; New Zealand</option></select><p class="err" id="region-err" hidden></p></div>
         </div>
         <div class="f"><label for="message">How can we help? (optional)</label><textarea id="message"></textarea></div>
@@ -97,7 +100,7 @@
     </div>
   </div>
 </footer>
-<script src="js/team-data.js?v=v6"></script>
-<script src="js/site.js?v=v6"></script>
+<script src="js/team-data.js?v=v7"></script>
+<script src="js/site.js?v=v7"></script>
 </body>
 </html>

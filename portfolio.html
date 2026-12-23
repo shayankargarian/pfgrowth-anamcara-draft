@@ -7,10 +7,13 @@
 <title>Portfolio · Partners for Growth (internal mockup)</title>
 <meta name="description" content="Six financing stories, an office map and a searchable directory of PFG portfolio companies (internal mockup).">
 <meta name="theme-color" content="#FFFADE">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="PFG mockup">
+<link rel="apple-touch-icon" href="assets/brand/touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F4631'/%3E%3Cpath d='M8 24C8 13 13 8 24 8c0 11-5 16-16 16z' fill='%23F47266'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=v6">
+<link rel="stylesheet" href="css/site.css?v=v7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -103,7 +106,7 @@
     <h2 class="t2">Current and past companies.</h2>
     <form class="find after" role="search" onsubmit="return false">
       <label class="vh" for="dq">Search companies by name</label>
-      <input id="dq" type="search" placeholder="Search by name" autocomplete="off">
+      <input id="dq" type="search" placeholder="Search by name" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
       <div class="pills" id="freg" role="group" aria-label="Region"><button type="button" class="pill" data-v="" aria-pressed="true">All regions <small></small></button><button type="button" class="pill" data-v="North America" aria-pressed="false">North America <small></small></button><button type="button" class="pill" data-v="Latin America" aria-pressed="false">Latin America <small></small></button><button type="button" class="pill" data-v="Europe" aria-pressed="false">Europe <small></small></button><button type="button" class="pill" data-v="Middle East &amp; North Africa" aria-pressed="false">Middle East &amp; North Africa <small></small></button><button type="button" class="pill" data-v="Asia Pacific" aria-pressed="false">Asia Pacific <small></small></button><button type="button" class="pill" data-v="Australia &amp; New Zealand" aria-pressed="false">Australia &amp; New Zealand <small></small></button></div>
       <div class="pills" id="fsec" role="group" aria-label="Sector"><button type="button" class="pill" data-v="" aria-pressed="true">All sectors <small></small></button><button type="button" class="pill" data-v="Software &amp; Services" aria-pressed="false">Software &amp; Services <small></small></button><button type="button" class="pill" data-v="Fintech" aria-pressed="false">Fintech <small></small></button><button type="button" class="pill" data-v="Consumer &amp; E-commerce" aria-pressed="false">Consumer &amp; E-commerce <small></small></button><button type="button" class="pill" data-v="Hardware &amp; Systems" aria-pressed="false">Hardware &amp; Systems <small></small></button><button type="button" class="pill" data-v="Healthcare" aria-pressed="false">Healthcare <small></small></button><button type="button" class="pill" data-v="Infrastructure" aria-pressed="false">Infrastructure <small></small></button></div>
     </form>
@@ -400,7 +403,7 @@
     </div>
   </div>
 </footer>
-<script src="js/team-data.js?v=v6"></script>
-<script src="js/site.js?v=v6"></script>
+<script src="js/team-data.js?v=v7"></script>
+<script src="js/site.js?v=v7"></script>
 </body>
 </html>

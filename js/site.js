@@ -5,9 +5,11 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const params = new URLSearchParams(location.search);
+  /* Safari throws if the address changes too often, so a missed update is fine */
+  const setUrl = u => { try { history.replaceState(null, '', u); } catch {} };
   const setQuery = o => {
     const q = new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
-    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    setUrl(location.pathname + (q ? '?' + q : '') + location.hash);
   };
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
   const team = window.PFG_TEAM || [];
@@ -99,8 +101,11 @@
     };
     const hide = () => { tip.hidden = true; $('.hover', svg)?.setAttribute('hidden', ''); };
     picks.forEach(p => p.addEventListener('click', () => { cur = p.dataset.k; draw(); hide(); }));
-    svg.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * N)); });
-    svg.addEventListener('pointerleave', hide);
+    const read = e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * N)); };
+    svg.addEventListener('pointermove', read); svg.addEventListener('pointerdown', read);
+    /* a finger lifting off keeps the reading; a tap elsewhere clears it */
+    svg.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+    addEventListener('pointerdown', e => e.target.closest('.plot') || hide());
     svg.addEventListener('focus', () => show(at));
     svg.addEventListener('blur', hide);
     svg.addEventListener('keydown', e => {
@@ -108,14 +113,15 @@
       if (d) { e.preventDefault(); show(at + d); }
     });
     /* drawn at its real size, so the labels stay readable on a phone */
-    new ResizeObserver(() => {
+    const fit = () => {
       const w = Math.round(plot.clientWidth);
       if (!w || w === W && svg.hasChildNodes()) return;
       W = w; H = Math.round(Math.max(250, Math.min(420, w * .56)));
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
       draw(); hide();
-    }).observe(plot);
-    draw();
+    };
+    fit();
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(plot);
   }
 
   /* office map */
@@ -170,6 +176,8 @@
     regs.forEach(b => b.addEventListener('click', () => { st.region = b.dataset.v; all = false; run(); }));
     secs.forEach(b => b.addEventListener('click', () => { st.sector = b.dataset.v; all = false; run(); }));
     q.addEventListener('input', () => { st.q = q.value; all = false; run(); });
+    /* the Search key on a phone keyboard: put the keyboard away so the results show */
+    q.form.addEventListener('submit', () => q.blur());
     more.addEventListener('click', () => { all = true; run(); const next = $$('li', dir)[40]; next.tabIndex = -1; next.focus({ preventScroll: true }); });
     clear.addEventListener('click', () => { st.region = st.sector = st.q = q.value = ''; all = false; run(); q.focus(); });
     run();
@@ -206,10 +214,10 @@
         + (m.focus.length ? `<h3 class="t4">Focus</h3><ul class="chips">${m.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
         + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join(', ')}</p>` : '')
         + `<div class="btns"><a class="btn solid" href="connect.html${m.lend[0] ? '?region=' + encodeURIComponent(m.lend[0]) : ''}">Contact PFG</a></div>`;
-      history.replaceState(null, '', '#p-' + s);
+      setUrl('#p-' + s);
       dlg.scrollTop = 0;
     };
-    const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); };
+    const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); dlg.focus({ preventScroll: true }); };
     const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); };
     people.forEach(p => p.addEventListener('click', () => open(p.dataset.slug, p)));
     $('#pf-prev').addEventListener('click', () => step(-1));
@@ -217,7 +225,7 @@
     $('#pf-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', e => e.target === dlg && dlg.close());
     dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-    dlg.addEventListener('close', () => { history.replaceState(null, '', location.pathname + location.search); opener?.focus({ preventScroll: true }); });
+    dlg.addEventListener('close', () => { setUrl(location.pathname + location.search); opener?.focus({ preventScroll: true }); });
     const h = location.hash.match(/^#p-(.+)$/);
     if (h) open(h[1], people.find(p => p.dataset.slug === h[1]));
   }

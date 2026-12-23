@@ -7,10 +7,13 @@
 <title>Team · Partners for Growth (internal mockup)</title>
 <meta name="description" content="Meet the PFG team across San Francisco, Boston, Miami, São Paulo, Dubai and Sydney (internal mockup).">
 <meta name="theme-color" content="#FFFADE">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="PFG mockup">
+<link rel="apple-touch-icon" href="assets/brand/touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F4631'/%3E%3Cpath d='M8 24C8 13 13 8 24 8c0 11-5 16-16 16z' fill='%23F47266'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=v6">
+<link rel="stylesheet" href="css/site.css?v=v7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -86,7 +89,7 @@
     <p class="fine after">Region filters use the regions named in each person’s public bio, so some people who work globally appear only under Everyone.</p>
   </div>
 </section>
-<dialog class="profile" id="profile" aria-labelledby="pf-name">
+<dialog tabindex="-1" class="profile" id="profile" aria-labelledby="pf-name">
   <div class="sheet">
     <div class="tools"><div><button type="button" id="pf-prev" aria-label="Previous person">←</button><button type="button" id="pf-next" aria-label="Next person">→</button></div><button type="button" id="pf-close">Close</button></div>
     <div class="pf-body" id="pf-body"></div>
@@ -129,7 +132,7 @@
     </div>
   </div>
 </footer>
-<script src="js/team-data.js?v=v6"></script>
-<script src="js/site.js?v=v6"></script>
+<script src="js/team-data.js?v=v7"></script>
+<script src="js/site.js?v=v7"></script>
 </body>
 </html>
