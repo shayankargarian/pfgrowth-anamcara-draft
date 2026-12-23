@@ -20,7 +20,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr">
   <div class="in">
-    <a class="brand" href="index.html" aria-label="Partners for Growth home"><img src="assets/brand/pfg-logo-green.webp" alt="" width="720" height="233"></a>
+    <a class="brand" href="index.html" aria-label="Partners for Growth home"><picture><source srcset="assets/brand/pfg-logo-cream.webp" media="(forced-colors:active) and (prefers-color-scheme:dark)"><img src="assets/brand/pfg-logo-green.webp" alt="" width="720" height="233"></picture></a>
     <nav class="nav" aria-label="Main">
       <a href="who-we-are.html">Who we are</a>
       <a href="growth-debt.html">What we do</a>
@@ -53,7 +53,7 @@
     <h2 class="vh">The team</h2>
     <div class="pills" id="fteam" role="group" aria-label="Filter the team"><button type="button" class="pill" data-v="all" aria-pressed="true">Everyone <small></small></button><button type="button" class="pill" data-v="deal" aria-pressed="false">Investment and leadership <small></small></button><button type="button" class="pill" data-v="ops" aria-pressed="false">Finance, legal and data <small></small></button><button type="button" class="pill" data-v="North America" aria-pressed="false">North America <small></small></button><button type="button" class="pill" data-v="Latin America" aria-pressed="false">Latin America <small></small></button><button type="button" class="pill" data-v="Europe" aria-pressed="false">Europe <small></small></button><button type="button" class="pill" data-v="Middle East &amp; North Africa" aria-pressed="false">Middle East &amp; North Africa <small></small></button><button type="button" class="pill" data-v="Asia Pacific" aria-pressed="false">Asia Pacific <small></small></button><button type="button" class="pill" data-v="Australia &amp; New Zealand" aria-pressed="false">Australia &amp; New Zealand <small></small></button></div>
     <div class="bar" style="margin-top:20px"><p id="tcount" role="status">30 people shown</p><button type="button" class="pill" id="photos" aria-pressed="false">Show photos</button></div>
-    <ul class="team">
+    <ul class="team" role="list">
       <li><button type="button" class="person" data-slug="andy-hudson" aria-haspopup="dialog"><span class="oval"><img src="assets/team-illustrated/andy-hudson.webp" alt="" width="360" height="360" loading="lazy"></span><b>Andy Hudson</b><span>Investment Director</span></button></li>
       <li><button type="button" class="person" data-slug="andrew-kahn" aria-haspopup="dialog"><span class="oval"><img src="assets/team-illustrated/andrew-kahn.webp" alt="" width="360" height="360" loading="lazy"></span><b>Andrew Kahn</b><span>CEO &amp; Co-Founder</span></button></li>
       <li><button type="button" class="person" data-slug="armineh-baghoomian" aria-haspopup="dialog"><span class="oval"><img src="assets/team-illustrated/armineh-baghoomian.webp" alt="" width="360" height="360" loading="lazy"></span><b>Armineh Baghoomian</b><span>Managing Director, Head of Europe, Middle East &amp; Africa, Co-Head of Global Fintech</span></button></li>
@@ -90,7 +90,7 @@
 </section>
 <dialog tabindex="-1" class="profile" id="profile" aria-labelledby="pf-name">
   <div class="sheet">
-    <div class="tools"><div><button type="button" id="pf-prev" aria-label="Previous person">←</button><button type="button" id="pf-next" aria-label="Next person">→</button></div><button type="button" id="pf-close">Close</button></div>
+    <div class="tools"><div><button type="button" id="pf-prev" aria-label="Previous person">← <span>Previous</span></button><button type="button" id="pf-next" aria-label="Next person"><span>Next</span> →</button></div><button type="button" id="pf-close">Close</button></div><p class="vh" role="status" id="pf-say"></p>
     <div class="pf-body" id="pf-body"></div>
   </div>
 </dialog>

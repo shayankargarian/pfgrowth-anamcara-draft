@@ -28,6 +28,7 @@
     rest.forEach(x => x.inert = open);
   };
   toggleMenu(false);
+  $('.skip')?.addEventListener('click', () => toggleMenu(false));
   burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', e => e.target.closest('a') && toggleMenu(false));
   addEventListener('keydown', e => {
@@ -78,11 +79,18 @@
       };
       film.addEventListener('playing', () => { hero.classList.add('playing'); pause.hidden = false; icon(); });
       film.addEventListener('pause', icon);
-      pause.addEventListener('click', () => film.paused ? film.play() : film.pause());
-      const start = () => {
+      const mem = v => { try { return v === undefined ? sessionStorage.getItem('pfg-film') : v ? sessionStorage.setItem('pfg-film', v) : sessionStorage.removeItem('pfg-film'); } catch { return null; } };
+      const add = () => {
         [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => film.append(Object.assign(document.createElement('source'), { src: film.dataset[k], type })));
-        film.load(); film.play().catch(() => {});
+        film.load();
       };
+      pause.addEventListener('click', () => {
+        if (!film.children.length) add();
+        if (film.paused) { mem(''); film.play().catch(() => {}); } else { mem('off'); film.pause(); }
+      });
+      /* someone who paused the film earlier in this visit gets the still, with the button ready */
+      const start = () => { if (mem() === 'off') { pause.hidden = false; icon(); } else { add(); film.play().catch(() => {}); } };
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) { film.pause(); hero.classList.remove('playing'); pause.hidden = true; } });
       document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
       /* off screen or in a background tab the film rests, and picks up again when it is back in view */
       let seen = true, held = false;
@@ -118,7 +126,7 @@
       }
       return 'M' + p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L');
     };
-    const plot = $('.plot', shape), picks = $$('.pick', shape), tip = $('.tip', shape);
+    const plot = $('.plot', shape), picks = $$('.pick', shape), tip = $('.tip', shape), scrub = $('.scrub', shape);
     let cur = 'even', at = 18;
     const svg = $('svg', plot);
     const draw = () => {
@@ -128,9 +136,13 @@
         + Object.keys(S).filter(k => k !== cur).map(k => `<path class="ghost" d="${path(k)}"/>`).join('')
         + `<path class="main" d="${path(cur)}"/><g class="hover" hidden></g>`;
       picks.forEach(p => p.setAttribute('aria-pressed', p.dataset.k === cur));
+      svg.setAttribute('aria-label', `Line chart of the share of the loan outstanding from closing to month ${N}. ${S[cur].name} is highlighted. The table below has every figure.`);
+      say();
     };
+    /* what a screen reader hears for the month the range input is on */
+    const say = () => scrub.setAttribute('aria-valuetext', `${at ? 'Month ' + at : 'Closing'}: ${[cur, ...Object.keys(S).filter(k => k !== cur)].map(k => `${S[k].name} ${Math.round(S[k].f(at))}%`).join(', ')} outstanding`);
     const show = m => {
-      at = Math.max(0, Math.min(N, m));
+      at = Math.max(0, Math.min(N, m)); scrub.value = at; say();
       const g = $('.hover', svg), v = S[cur].f(at);
       g.removeAttribute('hidden');
       g.innerHTML = `<line class="cross" x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${y(0)}"/><circle class="dot" r="6" cx="${x(at)}" cy="${y(v)}"/>`;
@@ -146,12 +158,11 @@
     /* a finger lifting off keeps the reading; a tap elsewhere clears it */
     svg.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
     addEventListener('pointerdown', e => e.target.closest('.plot') || hide());
-    svg.addEventListener('focus', () => show(at));
-    svg.addEventListener('blur', hide);
-    svg.addEventListener('keydown', e => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (d) { e.preventDefault(); show(at + d); }
-    });
+    /* keys: the range input brings arrows, Home, End and the page keys; Escape puts the reading away */
+    scrub.addEventListener('input', () => show(+scrub.value));
+    scrub.addEventListener('focus', () => scrub.matches(':focus-visible') && show(at));
+    scrub.addEventListener('blur', hide);
+    scrub.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
     /* drawn at its real size, so the labels stay readable on a phone */
     const fit = () => {
       const w = Math.round(plot.clientWidth);
@@ -177,15 +188,38 @@
     const centre = (city, behavior) => { const p = pins.find(p => p.dataset.city === city), box = $('.mapscroll', map); box.scrollTo({ left: p.offsetLeft - box.clientWidth / 2, behavior }); };
     pins.forEach(p => p.addEventListener('click', () => {
       pick(p.dataset.city); centre(p.dataset.city, calm ? 'auto' : 'smooth');
+      $('#citysay').textContent = $('span', p).textContent + ' selected';
       const c = cards.find(c => !c.hidden);
       if (c.getBoundingClientRect().top > innerHeight - 160) c.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
     }));
     pick('sydney'); centre('sydney', 'auto');
   }
 
+  /* a strip that scrolls sideways is a tab stop with a name; one that fits is neither. Rows of pills fade at an edge with more to come */
+  const strips = $$('.track, .mapscroll'), rows = $$('.pills, .jump');
+  const edges = () => {
+    strips.forEach(b => {
+      if (b.scrollWidth > b.clientWidth + 1) { b.tabIndex = 0; b.setAttribute('role', 'region'); b.setAttribute('aria-label', b.dataset.label); }
+      else ['tabindex', 'role', 'aria-label'].forEach(a => b.removeAttribute(a));
+    });
+    rows.forEach(b => {
+      b.classList.toggle('more-l', b.scrollLeft > 4);
+      b.classList.toggle('more-r', b.scrollLeft + b.clientWidth < b.scrollWidth - 4);
+    });
+  };
+  if (strips.length || rows.length) {
+    rows.forEach(b => b.addEventListener('scroll', edges, { passive: true }));
+    addEventListener('resize', edges); addEventListener('load', edges); edges();
+  }
+
   /* open a story straight from a link such as portfolio.html#tabby */
   const openStory = () => { const d = document.getElementById(location.hash.slice(1)); if (d?.matches('details')) d.open = true; };
   addEventListener('hashchange', openStory); openStory();
+  $$('.stories details').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    const top = d.getBoundingClientRect().top;
+    if (top < hdr.offsetHeight || top > innerHeight * .6) d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }));
 
   /* directory: search, region and sector, all kept in the address bar */
   const dir = $('.dir');
@@ -195,7 +229,8 @@
     const st = { region: params.get('region') || '', sector: params.get('sector') || '', q: params.get('q') || '' };
     if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
     if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
-    let all = false;
+    let all = false, said = $('#count').textContent, wait;
+    const speak = s => { clearTimeout(wait); wait = setTimeout(() => { if (s !== said) $('#dsay').textContent = said = s; }, 450); };
     q.value = st.q;
     const run = () => {
       const t = st.q.trim().toLowerCase();
@@ -208,6 +243,7 @@
       more.hidden = !short; more.textContent = `Show all ${on.length} companies`;
       clear.hidden = !active; none.hidden = on.length > 0;
       count.textContent = on.length === 1 ? '1 company' : `${on.length} companies`;
+      speak(on.length ? count.textContent : none.textContent);
       press(regs, b => b.dataset.v === st.region); press(secs, b => b.dataset.v === st.sector);
       /* each filter doubles as a bar: how many companies it would leave, given the other filter and the search */
       const tally = (list, k) => {
@@ -221,8 +257,8 @@
     regs.forEach(b => b.addEventListener('click', () => { st.region = st.region === b.dataset.v ? '' : b.dataset.v; all = false; run(); }));
     secs.forEach(b => b.addEventListener('click', () => { st.sector = st.sector === b.dataset.v ? '' : b.dataset.v; all = false; run(); }));
     q.addEventListener('input', () => { st.q = q.value; all = false; run(); });
-    /* the Search key on a phone keyboard: put the keyboard away so the results show */
-    q.form.addEventListener('submit', () => q.blur());
+    /* Enter, or the Search key on a phone keyboard: focus moves to the count, which puts the keyboard away and reads the result */
+    q.form.addEventListener('submit', () => { count.tabIndex = -1; count.focus({ preventScroll: true }); });
     more.addEventListener('click', () => { all = true; run(); const next = $$('li', dir)[40]; next.tabIndex = -1; next.focus({ preventScroll: true }); });
     clear.addEventListener('click', () => { st.region = st.sector = st.q = q.value = ''; all = false; run(); q.focus(); });
     run();
@@ -262,15 +298,19 @@
       setUrl('#p-' + s);
       dlg.scrollTop = 0;
     };
+    const tell = () => { const l = shown.map(p => p.dataset.slug), i = l.indexOf(slug); $('#pf-say').textContent = `${by[slug].name}${i < 0 ? '' : `, ${i + 1} of ${l.length}`}`; };
     const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); dlg.focus({ preventScroll: true }); };
-    const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); };
+    const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); tell(); };
     people.forEach(p => p.addEventListener('click', () => open(p.dataset.slug, p)));
     $('#pf-prev').addEventListener('click', () => step(-1));
     $('#pf-next').addEventListener('click', () => step(1));
     $('#pf-close').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', e => e.target === dlg && dlg.close());
     dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-    dlg.addEventListener('close', () => { setUrl(location.pathname + location.search); opener?.focus({ preventScroll: true }); });
+    dlg.addEventListener('close', () => {
+      setUrl(location.pathname + location.search); $('#pf-say').textContent = '';
+      if (opener) { opener.focus({ preventScroll: true }); opener.scrollIntoView({ block: 'nearest' }); }
+    });
     const h = location.hash.match(/^#p-(.+)$/);
     if (h) open(h[1], people.find(p => p.dataset.slug === h[1]));
   }
@@ -308,7 +348,11 @@
       bar.style.width = (n + 1) / (qs.length + 1) * 100 + '%';
       back.hidden = n === 0;
       paint();
-      if (focus) $('.opt[aria-pressed=true], .opt', qs[n]).focus({ preventScroll: true });
+      if (focus) {
+        ($('.opt[aria-pressed=true]', qs[n]) || $('.opt', qs[n])).focus({ preventScroll: true });
+        const top = qs[n].getBoundingClientRect().top;
+        if (top < hdr.offsetHeight || top > innerHeight * .5) qs[n].scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+      }
     };
     const verdict = () => {
       const { stage, rev, use } = ans;
@@ -338,7 +382,7 @@
       paint();
       const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
       /* what follows a first conversation, in the words of the process on the What we do page */
-      const next = v.need ? '' : `<h3 class="t3">What happens next</h3><ol class="next">${[
+      const next = v.need ? '' : `<h3 class="t3">What happens next</h3><ol class="next" role="list">${[
         ['First call', 'A quick conversation and a look at your introductory materials, to check basic fit.'],
         ['Diligence pack', `We sign an NDA and ask for financials${v.abl ? ', company documents and loan book data' : ' and company documents'}.`],
         ['Term sheet to close', 'New investments need unanimous approval. You then receive a credit-approved term sheet, and funds are available, in most cases, three to five weeks later.']
@@ -409,7 +453,10 @@
   /* local time in each office */
   const clocks = $$('.now[data-tz]');
   if (clocks.length) {
-    const tick = () => clocks.forEach(c => c.textContent = new Intl.DateTimeFormat('en-AU', { timeZone: c.dataset.tz, weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date()));
+    const tick = () => clocks.forEach(c => {
+      const now = new Date(), s = new Intl.DateTimeFormat('en-AU', { timeZone: c.dataset.tz, weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(now);
+      if (c.dataset.s !== s) { c.dataset.s = s; c.innerHTML = `Local time: <time datetime="${now.toISOString()}">${s}</time>`; }
+    });
     tick(); setInterval(tick, 20000);
   }
 })();
