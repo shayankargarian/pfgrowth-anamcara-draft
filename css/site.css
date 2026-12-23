@@ -1,16 +1,20 @@
 /* Partners for Growth mockup, v7.
    Order: fonts, tokens, base, type, buttons, header, hero, art, fields, components, pages, motion. */
 
-@font-face{font-family:"Fraunces";font-weight:300 400;font-display:swap;src:url(../assets/fonts/fraunces.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:300;font-display:swap;src:url(../assets/fonts/fraunces.woff2) format("woff2")}
 @font-face{font-family:"Fraunces";font-weight:300;font-style:italic;font-display:swap;src:url(../assets/fonts/fraunces-italic.woff2) format("woff2")}
 @font-face{font-family:"Outfit";font-weight:300 500;font-display:swap;src:url(../assets/fonts/outfit.woff2) format("woff2")}
+/* stand-ins shown until the fonts arrive, sized so nothing moves when they do */
+@font-face{font-family:"Fraunces N";src:local("Noto Serif");size-adjust:92%;ascent-override:106.3%;descent-override:27.7%;line-gap-override:0%}
+@font-face{font-family:"Fraunces G";src:local("Georgia");size-adjust:95.1%;ascent-override:102.8%;descent-override:26.8%;line-gap-override:0%}
+@font-face{font-family:"Fraunces G90";src:local("Georgia");size-adjust:82.4%;ascent-override:118.7%;descent-override:30.9%;line-gap-override:0%}
 
 :root{
   --ink:#2F4631; --ink-deep:#22352A; --paper:#FFFADE; --sand:#F1ECCF; --coral:#F47266; --sage:#506B56;
   --plum:#403347; --plum-deep:#2B1F2E;
   /* each colour field sets these three; components only read them */
   --bg:var(--paper); --fg:var(--ink); --line:rgba(47,70,49,.24); --edge:rgba(47,70,49,.57);
-  --serif:"Fraunces",Georgia,serif; --sans:"Outfit",Arial,sans-serif;
+  --serif:"Fraunces","Fraunces N",Georgia,serif; --sans:"Outfit",Arial,sans-serif;
   --gut:max(clamp(20px,5.4vw,96px),env(safe-area-inset-left),env(safe-area-inset-right)); --sec:clamp(72px,10vw,148px); --hdr:72px;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
@@ -44,7 +48,7 @@ fieldset{border:0;min-width:0}
 .skip:focus{top:12px}
 
 /* type */
-h1,h2,h3{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 50;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .t1{font-size:clamp(42px,6.5vw,98px);line-height:1;letter-spacing:-.028em}
 .t2{font-size:clamp(32px,4.15vw,62px);line-height:1.08;letter-spacing:-.02em}
 .t3{font-size:clamp(24px,2.1vw,31px);line-height:1.2;letter-spacing:-.01em}
@@ -52,15 +56,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT"
 .lede{font-size:clamp(18px,1.45vw,21px);line-height:1.55}
 .small{font-size:15px;line-height:1.55}
 /* Fraunces has narrower drawings for large sizes. Not every browser picks them by itself, so large text asks by size. */
-.t1{font-variation-settings:"SOFT" 50,"opsz" 44}.t2{font-variation-settings:"SOFT" 50,"opsz" 34}
+.t1{font-variation-settings:"opsz" 44}.t2{font-variation-settings:"opsz" 34}
 .stats dd,.stem .yr,.stories .name{font-variation-settings:"opsz" 44}
 .steps li::before,.quote blockquote,.fq legend{font-variation-settings:"opsz" 34}
 @media(min-width:768px){
-  .t1{font-variation-settings:"SOFT" 50,"opsz" 60}.t2{font-variation-settings:"SOFT" 50,"opsz" 40}
+  .t1{font-family:"Fraunces","Fraunces G","Fraunces N",Georgia,serif;font-variation-settings:"opsz" 60}.t2{font-variation-settings:"opsz" 40}
   .stats dd,.stem .yr,.stories .name{font-variation-settings:"opsz" 60}
 }
 @media(min-width:1200px){
-  .t1{font-variation-settings:"SOFT" 50,"opsz" 90}.t2{font-variation-settings:"SOFT" 50,"opsz" 60}
+  .t1{font-family:"Fraunces","Fraunces G90","Fraunces N",Georgia,serif;font-variation-settings:"opsz" 90}
+  .t2,.stories .name{font-family:"Fraunces","Fraunces G","Fraunces N",Georgia,serif}.t2{font-variation-settings:"opsz" 60}
   .stats dd,.stem .yr,.stories .name{font-variation-settings:"opsz" 72}
   .steps li::before,.quote blockquote,.fq legend{font-variation-settings:"opsz" 46}
 }
@@ -105,7 +110,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT"
 }
 .menu{position:fixed;inset:var(--hdr) 0 0;z-index:49;background:var(--ink);color:var(--paper);--fg:var(--paper);--bg:var(--ink);--edge:rgba(255,250,222,.41);padding:28px var(--gut) calc(40px + env(safe-area-inset-bottom));display:flex;overscroll-behavior:contain;flex-direction:column;overflow:auto;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
 .menu a:not(.btn){font-family:var(--serif);font-size:34px;font-weight:300;line-height:1.15;padding:13px 0;border-bottom:1px solid rgba(255,250,222,.2)}
-.menu a[aria-current]{font-style:italic}
+.open .menu a[aria-current]{font-style:italic}
 .menu .btn{margin-top:32px}
 .open .menu{visibility:visible;opacity:1}
 .open,html:has(dialog[open]){overflow:hidden}
@@ -231,6 +236,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT"
 
 /* closing invitation, above every footer */
 .invite{display:grid;gap:36px clamp(40px,7vw,112px);align-items:center}
+.invite picture,.sofar picture{display:contents}.invite source,.sofar source{display:none}
 .invite img{width:100%;max-width:480px;aspect-ratio:5/6;object-fit:cover;object-position:52% 50%;border-radius:999px 999px 0 0}
 .invite .btns{margin-top:30px}
 .invite .lede{margin-top:20px;max-width:44ch}
@@ -563,7 +569,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT"
   @keyframes qin{from{opacity:0;transform:translateX(18px)}}
   @supports(animation-timeline:view()){
     .art:not(.swipe) img{animation:drift linear both;animation-timeline:view()}
-    @keyframes drift{from{transform:scale(1.07) translateY(-2.4%)}to{transform:scale(1.07) translateY(2.4%)}}
+    @keyframes drift{from{transform:scale(1.04) translateY(-1.5%)}to{transform:scale(1.04) translateY(1.5%)}}
     .stem{view-timeline:--stem}
     .stem::after{animation:grow linear both;animation-timeline:--stem;animation-range:entry 40% exit 10%}
     @keyframes grow{from{transform:scaleY(0)}}

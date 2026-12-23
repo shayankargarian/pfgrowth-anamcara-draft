@@ -13,7 +13,7 @@
   };
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
   const team = window.PFG_TEAM || [];
-  const mate = (m, note) => `<a class="mate" href="team.html#p-${m.slug}"><img src="assets/team-illustrated/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
+  const mate = (m, note) => `<a class="mate" href="team.html#p-${m.slug}"><img src="assets/team-thumb/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
 
   /* header and phone menu */
   const hdr = $('.hdr'), menu = $('.menu'), burger = $('.burger');
@@ -71,7 +71,8 @@
   const hero = $('.hero'), film = hero && $('video', hero);
   if (film) {
     const pause = $('.pause', hero);
-    if (calm || navigator.connection?.saveData) film.remove();
+    const net = navigator.connection;
+    if (calm || net?.saveData || /2g|3g/.test(net?.effectiveType || '')) film.remove();
     else {
       const icon = () => {
         pause.setAttribute('aria-label', film.paused ? 'Play background film' : 'Pause background film');
@@ -81,7 +82,8 @@
       film.addEventListener('pause', icon);
       const mem = v => { try { return v === undefined ? sessionStorage.getItem('pfg-film') : v ? sessionStorage.setItem('pfg-film', v) : sessionStorage.removeItem('pfg-film'); } catch { return null; } };
       const add = () => {
-        [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => film.append(Object.assign(document.createElement('source'), { src: film.dataset[k], type })));
+        const p = matchMedia('(max-aspect-ratio:3/5)').matches ? 'P' : '';  /* phones get the part of the frame they show */
+        [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => film.append(Object.assign(document.createElement('source'), { src: film.dataset[k + p], type })));
         film.load();
       };
       pause.addEventListener('click', () => {
