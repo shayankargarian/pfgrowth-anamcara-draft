@@ -620,6 +620,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
   .profile::backdrop{animation:veil .3s ease-out}
 }
 
+/* small phones: the following menu shows only its place, and its outline holds on dark green */
+.toc summary{border-color:rgba(255,250,222,.8)}
+@media(max-width:479px){.toc summary{gap:8px;padding-inline:14px 16px}.toc summary b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+/* without JavaScript: the menu is laid out in the page, and controls that could do nothing are left out */
+html:not(.js) :is(.burger,.find,#fteam,#photos,.picks,.plot,#finder,.fprog,.fstep,.sofar){display:none}
+@media(max-width:1023px){
+  html:not(.js) .menu{position:static;visibility:visible;opacity:1;padding-block:12px 20px}
+  html:not(.js) .menu a:not(.btn){font-size:20px;padding:10px 0}
+}
+
 /* motion: scenes drift, the stem grows. Nothing is hidden waiting for a scroll. */
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
