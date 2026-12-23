@@ -13,22 +13,25 @@
   };
   const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
   const team = window.PFG_TEAM || [];
-  const mate = (m, note) => `<a class="mate" href="team.html#p-${m.slug}"><img src="assets/team-thumb/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
+  const mate = (m, note, about = '') => `<a class="mate" href="team.html${esc(about)}#p-${m.slug}"><img src="assets/team-thumb/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
 
   /* header and phone menu */
   const hdr = $('.hdr'), menu = $('.menu'), burger = $('.burger');
   const stick = () => hdr.classList.toggle('stuck', scrollY > 8);
   addEventListener('scroll', stick, { passive: true }); stick();
-  const rest = $$('main, .ftr');
   const toggleMenu = open => {
     document.documentElement.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open);
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.inert = !open;
-    rest.forEach(x => x.inert = open);
+    $$('main, .ftr, .toc').forEach(x => x.inert = open);
   };
   toggleMenu(false);
-  $('.skip')?.addEventListener('click', () => toggleMenu(false));
+  $('.skip')?.addEventListener('click', e => {
+    toggleMenu(false);
+    /* on the 404 page a base address would turn this link into a trip to the home page */
+    if (document.querySelector('base')) { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); }
+  });
   burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
   menu.addEventListener('click', e => e.target.closest('a') && toggleMenu(false));
   addEventListener('keydown', e => {
@@ -43,11 +46,14 @@
     const toc = document.createElement('details');
     toc.className = 'toc'; toc.hidden = true;
     toc.innerHTML = `<summary><span class="vh">On this page: </span><b></b><small></small></summary><nav aria-label="Sections of this page"><ol>${links.map((a, i) => `<li><a href="${a.hash}">${esc(label[i])}</a></li>`).join('')}</ol></nav>`;
-    $('main').after(toc);
+    $('main').before(toc);
     const items = $$('a', toc), name = $('b', toc), num = $('small', toc);
-    let cur = -1, queued = false;
+    let cur = -1, queued = false, was = scrollY;
     const spy = () => {
       queued = false;
+      /* on a touch screen it steps aside while the reader moves down, and comes back on the way up or after a jump */
+      const d = scrollY - was; was = scrollY;
+      if (d > 2 && d < innerHeight * .5 && !toc.open) toc.classList.add('away'); else if (d < -2 || d) toc.classList.remove('away');
       const line = hdr.offsetHeight + innerHeight * .3;
       let i = -1;
       secs.forEach((s, j) => { if (s && s.getBoundingClientRect().top <= line) i = j; });
@@ -91,16 +97,16 @@
         if (film.paused) { mem(''); film.play().catch(() => {}); } else { mem('off'); film.pause(); }
       });
       /* someone who paused the film earlier in this visit gets the still, with the button ready */
-      const start = () => { if (mem() === 'off') { pause.hidden = false; icon(); } else { add(); film.play().catch(() => {}); } };
-      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) { film.pause(); hero.classList.remove('playing'); pause.hidden = true; } });
-      document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
-      /* off screen or in a background tab the film rests, and picks up again when it is back in view */
       let seen = true, held = false;
       const hold = () => {
         const away = !seen || document.hidden;
         if (away && !film.paused) { held = true; film.pause(); }
         else if (!away && held) { held = false; film.play().catch(() => {}); }
       };
+      const start = () => { if (mem() === 'off') { pause.hidden = false; icon(); } else { add(); held = true; hold(); } };
+      matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => { if (e.matches) { held = false; film.pause(); hero.classList.remove('playing'); pause.hidden = true; } });
+      document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+      /* off screen or in a background tab the film rests, and picks up again when it is back in view */
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; hold(); }).observe(hero);
       document.addEventListener('visibilitychange', hold);
     }
@@ -138,7 +144,7 @@
         + Object.keys(S).filter(k => k !== cur).map(k => `<path class="ghost" d="${path(k)}"/>`).join('')
         + `<path class="main" d="${path(cur)}"/><g class="hover" hidden></g>`;
       picks.forEach(p => p.setAttribute('aria-pressed', p.dataset.k === cur));
-      svg.setAttribute('aria-label', `Line chart of the share of the loan outstanding from closing to month ${N}. ${S[cur].name} is highlighted. The table below has every figure.`);
+      svg.setAttribute('aria-label', `Line chart of the share of the loan outstanding from closing to month ${N}. ${S[cur].name} is highlighted. The table below has the figures for every six months.`);
       say();
     };
     /* what a screen reader hears for the month the range input is on */
@@ -150,8 +156,11 @@
       g.innerHTML = `<line class="cross" x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${y(0)}"/><circle class="dot" r="6" cx="${x(at)}" cy="${y(v)}"/>`;
       tip.hidden = false;
       tip.innerHTML = `<div class="on"><span>${at ? 'Month ' + at : 'Closing'}</span></div>` + Object.entries(S).map(([k, s]) => `<div class="${k === cur ? 'on' : ''}"><span>${s.name}</span><b>${Math.round(s.f(at))}%</b></div>`).join('');
-      const px = x(at) / W * plot.clientWidth, w = tip.offsetWidth;
-      tip.style.left = (px + w + 20 > plot.clientWidth ? Math.max(0, px - w - 16) : px + 16) + 'px';
+      /* beside the point where there is room; on a phone above the chart, or below it, so it never covers the point */
+      const px = x(at) / W * plot.clientWidth, w = tip.offsetWidth, th = tip.offsetHeight;
+      const side = px + w + 20 <= plot.clientWidth ? px + 16 : px - w - 16;
+      tip.style.left = Math.max(0, Math.min(plot.clientWidth - w, side < 0 ? px - w / 2 : side)) + 'px';
+      tip.style.top = (side >= 0 ? 0 : plot.getBoundingClientRect().top - hdr.offsetHeight > th + 12 ? -th - 8 : svg.clientHeight + 8) + 'px';
     };
     const hide = () => { tip.hidden = true; $('.hover', svg)?.setAttribute('hidden', ''); };
     picks.forEach(p => p.addEventListener('click', () => { cur = p.dataset.k; draw(); hide(); }));
@@ -169,7 +178,7 @@
     const fit = () => {
       const w = Math.round(plot.clientWidth);
       if (!w || w === W && svg.hasChildNodes()) return;
-      W = w; H = Math.round(Math.max(250, Math.min(420, w * .56)));
+      W = w; H = Math.round(Math.min(Math.max(250, Math.min(420, w * .56)), Math.max(220, innerHeight - hdr.offsetHeight - 24)));
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
       draw(); hide();
     };
@@ -215,31 +224,45 @@
   }
 
   /* open a story straight from a link such as portfolio.html#tabby */
-  const openStory = () => { const d = document.getElementById(location.hash.slice(1)); if (d?.matches('details')) d.open = true; };
+  const openStory = () => { const d = document.getElementById(location.hash.slice(1)); if (d?.matches('.stories details')) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'instant' }); } };
   addEventListener('hashchange', openStory); openStory();
-  $$('.stories details').forEach(d => d.addEventListener('toggle', () => {
-    if (!d.open) return;
-    const top = d.getBoundingClientRect().top;
-    if (top < hdr.offsetHeight || top > innerHeight * .6) d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  /* opening one story closes another, so the row that was pressed is put back where the reader pressed it */
+  $$('.stories summary').forEach(s => s.addEventListener('click', e => {
+    const d = s.parentElement;
+    if (d.open) return;
+    e.preventDefault();
+    const y = s.getBoundingClientRect().top;
+    d.open = true;
+    scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' });
+    /* pressed low on the screen, its text would open out of sight, so the page then moves up to it */
+    if (y > innerHeight * .6) d.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   }));
 
   /* directory: search, region and sector, all kept in the address bar */
   const dir = $('.dir');
   if (dir) {
-    const rows = $$('li', dir).map(el => ({ el, name: $('b', el).textContent.toLowerCase(), r: el.dataset.r.split('|'), s: el.dataset.s.split('|') }));
+    /* letters and digits only, so chef'd, St Bernard and act on all find their company */
+    const plain = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+    const rows = $$('li', dir).map(el => ({ el, name: plain($('b', el).textContent), r: el.dataset.r.split('|'), s: el.dataset.s.split('|') }));
     const q = $('#dq'), regs = $$('#freg .fbar'), secs = $$('#fsec .fbar'), count = $('#count'), more = $('#more'), clear = $('#clear'), none = $('#none');
     const st = { region: params.get('region') || '', sector: params.get('sector') || '', q: params.get('q') || '' };
     if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
     if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
+    /* beside the list on a wide screen; folded away above it on a narrow one, so results stay in view */
+    const fold = $('.filters'), sum = $('summary', fold), wide = matchMedia('(min-width:1000px)');
+    const lay = () => fold.open = wide.matches;
+    wide.addEventListener('change', lay); lay();
     let all = false, said = $('#count').textContent, wait;
     const speak = s => { clearTimeout(wait); wait = setTimeout(() => { if (s !== said) $('#dsay').textContent = said = s; }, 450); };
     q.value = st.q;
     const run = () => {
-      const t = st.q.trim().toLowerCase();
+      const t = plain(st.q);
       const hit = (x, skip) => (!t || x.name.includes(t)) && (skip === 'r' || !st.region || x.r.includes(st.region)) && (skip === 's' || !st.sector || x.s.includes(st.sector));
       const on = rows.filter(x => hit(x));
       dir.replaceChildren(...on.map(x => x.el));
-      const active = st.region || st.sector || t;
+      const active = st.region || st.sector || st.q.trim();
+      const picked = [st.region, st.sector].filter(Boolean);
+      sum.textContent = picked.length ? 'Filters: ' + picked.join(', ') : 'Filter by region or sector';
       const short = !all && on.length > 48;
       dir.classList.toggle('short', short);
       more.hidden = !short; more.textContent = `Show all ${on.length} companies`;
@@ -290,13 +313,15 @@
     });
     const dlg = $('#profile'), body = $('#pf-body');
     let slug, opener;
+    /* the region and need chosen earlier come along; otherwise a region only when the person covers just one */
+    const about = m => { const o = new URLSearchParams(), r = params.get('region') || (m.lend.length === 1 ? m.lend[0] : ''), n = params.get('need'); if (r) o.set('region', r); if (n) o.set('need', n); return o.size ? '?' + o : ''; };
     const fill = s => {
       slug = s; const m = by[s];
       body.innerHTML = `<div class="pf-head"><div class="oval"><img src="${src(s)}" alt="" width="360" height="360"></div><div><h2 class="t2" id="pf-name">${esc(m.name)}</h2>${m.title || m.region ? `<p>${[m.title, m.region].filter(Boolean).map(esc).join('<br>')}</p>` : ''}</div></div>`
         + (m.bio ? `<p>${esc(m.bio)}</p>` : '<p>Bio to come.</p>')
         + (m.focus.length ? `<h3 class="t4">Focus</h3><ul class="chips">${m.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
-        + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join(', ')}</p>` : '')
-        + `<div class="btns"><a class="btn solid" href="connect.html${m.lend[0] ? '?region=' + encodeURIComponent(m.lend[0]) : ''}">Contact PFG</a></div>`;
+        + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join('; ')}</p>` : '')
+        + `<div class="btns"><a class="btn solid" href="connect.html${esc(about(m))}">Contact PFG</a></div>`;
       setUrl('#p-' + s);
       dlg.scrollTop = 0;
     };
@@ -318,14 +343,15 @@
   }
 
   /* who to talk to: people whose public bio covers the region, fintech specialists first for asset-backed needs */
-  const suggest = (region, abl) => {
+  const suggest = (region, abl, need) => {
+    const about = '?' + new URLSearchParams({ region, ...need && { need } });
     const deal = team.filter(m => m.deal), local = deal.filter(m => m.lend.includes(region));
     const order = abl
       ? [...local.filter(m => m.fintech), ...deal.filter(m => m.fintech), ...local]
       : [...local, ...deal.filter(m => /business development|president/i.test(m.title))];
     return [...new Set(order)].slice(0, 4).map(m => {
       const why = [m.lend.includes(region) && 'covers ' + region, abl && m.fintech && 'fintech and structured credit'].filter(Boolean).join(', ');
-      return mate(m, [m.title, why && why[0].toUpperCase() + why.slice(1) + '.'].filter(Boolean).join('. ') || 'Investment team');
+      return mate(m, [m.title, why && why[0].toUpperCase() + why.slice(1) + '.'].filter(Boolean).join('. ') || 'Investment team', about);
     }).join('');
   };
 
@@ -360,23 +386,23 @@
       const { stage, rev, use } = ans;
       if (stage === 'lender' || use === 'book' || rev === 'assets') return {
         abl: true, title: 'Asset-backed or warehouse facility',
-        why: 'Lenders and fintech originators often scale fastest with a facility that funds a specific pool of loans or receivables, and grows as the pool grows.' + (rev === 'lt5' ? ' A book under $5MM may be early for PFG’s usual range, so start with a conversation.' : ''),
-        fit: ['Asset portfolios of $5MM or more', 'Loans of $1 to 50MM', 'Expect questions on loan book performance, collections and first-loss capital']
+        why: 'Lenders and fintech originators often scale fastest with a facility that funds a specific pool of loans or receivables, and grows as the pool grows.' + (rev === 'lt5' ? ' A book under $5 million may be early for PFG’s usual range, so start with a conversation.' : ''),
+        fit: ['Asset portfolios of $5 million or more', 'Loans of $1 million to $50 million', 'Expect questions on loan book performance, collections and first-loss capital']
       };
       if (stage === 'pre' || rev === 'lt5') return {
         title: 'It may be early for debt', need: 'Whether debt suits us yet',
-        why: 'PFG usually backs companies with $5 to 150MM in revenue. Before revenue is established, equity is often the more patient option. A conversation now still helps you plan.',
-        fit: ['Growth debt is offered at any post-revenue stage', 'Signals that help: recurring revenue, healthy margins and a clear use for the money']
+        why: 'PFG usually backs companies with $5 million to $150 million in revenue. ' + (stage === 'pre' ? 'Before there is revenue' : 'Below that') + ', equity is often the more patient option. A conversation now still helps you plan.',
+        fit: ['Signals that help: recurring revenue, healthy margins and a clear use for the money']
       };
       if (rev === 'gt150') return {
         title: 'A tailored structure',
-        why: 'Above $150MM in revenue sits outside PFG’s usual published range, so the team would need to look at your situation directly.',
-        fit: ['Loans of $1 to 50MM', 'Term loans, lines of credit, royalty or revenue-based finance']
+        why: 'Above $150 million in revenue sits outside PFG’s usual published range, so the team would need to look at your situation directly.',
+        fit: ['Loans of $1 million to $50 million', 'Term loans, lines of credit, and royalty or revenue-based finance']
       };
       return {
         title: 'Growth debt',
-        why: { acq: 'Growth debt can fund an acquisition while limiting dilution, sized to your trajectory.', buffer: 'Growth debt can provide a buffer for the unexpected, structured around your cash flow.' }[use] || 'Growth debt can fund product, sales and marketing or new markets, and is cheaper than equity.',
-        fit: ['Loans of $1 to 50MM for companies with $5 to 150MM in revenue', 'Term loans, lines of credit, royalty or revenue-based finance', 'Security over assets, warrants or conversion, and financial covenants are usual']
+        why: { acq: 'Growth debt can fund an acquisition while limiting dilution.', buffer: 'Growth debt can provide a buffer for the unexpected, structured around your cash flow.' }[use] || 'Growth debt can fund product, sales and marketing, or new markets, and is usually cheaper than equity.',
+        fit: ['Loans of $1 million to $50 million for companies with $5 million to $150 million in revenue', 'Term loans, lines of credit, and royalty or revenue-based finance', 'Usual terms: security over assets, financial covenants, and warrants or conversion rights']
       };
     };
     const result = (move = true) => {
@@ -384,10 +410,10 @@
       paint();
       const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
       /* what follows a first conversation, in the words of the process on the What we do page */
-      const next = v.need ? '' : `<h3 class="t3">What happens next</h3><ol class="next" role="list">${[
+      const next = v.need ? '' : `<h3 class="t3">What happens if you get in touch</h3><ol class="next" role="list">${[
         ['First call', 'A quick conversation and a look at your introductory materials, to check basic fit.'],
         ['Diligence pack', `We sign an NDA and ask for financials${v.abl ? ', company documents and loan book data' : ' and company documents'}.`],
-        ['Term sheet to close', 'New investments need unanimous approval. You then receive a credit-approved term sheet, and funds are available, in most cases, three to five weeks later.']
+        ['Term sheet to close', 'If the full team approves the investment, you receive a credit-approved term sheet. In most cases funds are available three to five weeks after that.']
       ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ol>`;
       const more = (v.abl ? [['asset-backed', 'How asset-backed lending works'], ['process', 'Every step from first call to close']]
         : v.need ? [['timing', 'Signs that debt fits'], ['compare', 'Growth debt and venture debt compared']]
@@ -395,7 +421,7 @@
         .map(([h, t]) => `<a class="link" href="growth-debt.html#${h}">${t}</a>`).join('');
       res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a>${navigator.clipboard ? '<button type="button" class="btn" id="fcopy">Copy link to this result</button>' : ''}<button type="button" class="btn" id="fagain">Start again</button></div><p class="vh" role="status" id="fcopied"></p></div>
         ${next}<p class="more">${more}</p>
-        <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl)}</div>`;
+        <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl, v.need || v.title)}</div>`;
       form.hidden = true; res.hidden = false; step.textContent = 'Your indicative result'; bar.style.width = '100%';
       $('#fagain').addEventListener('click', () => { keys.forEach(k => delete ans[k]); go(0); });
       $('#fcopy')?.addEventListener('click', e => navigator.clipboard.writeText(location.href).then(() => {
@@ -439,7 +465,7 @@
       if (bad.length) return $('#' + bad[0]).focus();
       const done = $('#done');
       done.innerHTML = `<h2 class="t3" tabindex="-1">This is where the thank-you would appear</h2><p>Nothing was sent, because this is a design mockup. On a live site the enquiry would reach PFG’s general inbox and be passed to someone who covers ${esc(region.value)}, such as:</p><div class="mates">${suggest(region.value, /asset-backed/i.test(msg.value))}</div><button type="button" class="btn" id="again">Back to the form</button>`;
-      contact.hidden = true; done.hidden = false; $('h2', done).focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+      contact.hidden = true; done.hidden = false; $('h2', done).focus({ preventScroll: true }); done.scrollIntoView({ block: 'start' });
       $('#again').addEventListener('click', () => { done.hidden = true; contact.hidden = false; $('#name').focus(); });
     });
   }

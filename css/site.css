@@ -260,11 +260,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 /* on this page */
 .jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--gut)*-1);padding:2px var(--gut)}
 .jump::-webkit-scrollbar{display:none}
-@media(hover:hover) and (pointer:fine){.pills,.jump{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;max-width:none}}
 .more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 .more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 56px),transparent)}
 .more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
-@media(pointer:fine){.mapscroll,.art.swipe .track{scrollbar-width:thin}}
 .art.swipe .track:focus-visible{outline:2px solid var(--ink-deep);outline-offset:-4px;box-shadow:inset 0 0 0 6px var(--paper)}
 /* the map's pins sit above its own outline, so its ring goes just outside */
 .mapscroll:focus-visible{outline-offset:2px}
@@ -277,7 +275,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .toc summary::before{content:"";flex:none;width:14px;height:11px;background:linear-gradient(currentColor,currentColor) 0 0/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 100%/60% 1.5px no-repeat}
 .toc summary b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toc summary small{flex:none;font-size:13px;opacity:.78;font-variant-numeric:tabular-nums}
-.toc nav{position:absolute;right:0;bottom:calc(100% + 10px);width:min(86vw,320px);max-height:min(70svh,540px);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:22px;background:var(--paper);color:var(--ink);--fg:var(--ink);--bg:var(--paper);box-shadow:0 12px 40px rgba(34,53,42,.34)}
+.toc nav{position:absolute;right:0;bottom:calc(100% + 10px);width:min(86vw,320px);max-height:min(540px,calc(100svh - var(--hdr) - 92px));overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:22px;background:var(--paper);color:var(--ink);--fg:var(--ink);--bg:var(--paper);box-shadow:0 12px 40px rgba(34,53,42,.34)}
 .toc ol{counter-reset:t}
 .toc li a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;border-radius:14px}
 .toc li a::before{counter-increment:t;content:counter(t);flex:none;width:1.1em;font-family:var(--serif);font-weight:300;font-size:19px;opacity:.72}
@@ -285,7 +283,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(hover:hover){.toc li a:hover{background:var(--sand)}}
 
 /* comparison table */
-.cmp{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+.cmp{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:left}
 .cmp th,.cmp td{vertical-align:top;padding:22px 24px;border-bottom:1px solid var(--line);font-weight:350}
 .cmp thead th{font-family:var(--serif);font-weight:300;font-size:clamp(24px,2.1vw,31px);line-height:1.2;padding-block:24px}
 .cmp tbody th{padding-left:0;font-weight:400}
@@ -327,7 +325,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(hover:hover){.shape .pick:hover{border-color:var(--fg)}}
 .shape .pick[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .shape .pick[aria-pressed=true] span{display:block}
-.plot{position:relative}
+.plot{position:relative;margin-bottom:14px}
+.shape>*{min-width:0}
 .scrub{position:absolute;inset:auto 0 0;width:100%;height:44px;margin:0;opacity:0;pointer-events:none}
 .plot:has(.scrub:focus-visible) svg{outline:2px solid var(--fg);outline-offset:6px;border-radius:2px}
 .plot svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
@@ -372,7 +371,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .fold [open]>summary::after{transform:rotate(45deg)}
 .fold summary.t3{font-family:var(--serif);font-weight:300}
 .fold .body{padding:0 0 28px}
-.stories details{scroll-margin-top:calc(var(--hdr) + 12px)}
 .stories summary{padding-block:clamp(20px,2.4vw,34px)}
 .stories .name{font-family:var(--serif);font-weight:300;font-size:clamp(34px,5vw,74px);line-height:1;letter-spacing:-.03em}
 .stories .what{font-size:16px;grid-row:2;grid-column:1}
@@ -436,7 +434,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(hover:hover){.profile .tools button:hover{background:var(--sand)}}
 .pf-head{display:grid;gap:18px 32px;grid-template-columns:112px minmax(0,1fr);align-items:end;margin-bottom:26px}
 .pf-head h2{overflow-wrap:anywhere}
-@media(max-width:360px){.pf-head{grid-template-columns:88px minmax(0,1fr);gap:14px 16px}.data-table th,.data-table td{padding-inline:6px}}
+@media(max-width:360px){.pf-head{grid-template-columns:88px minmax(0,1fr);gap:14px 16px}.data-table th,.data-table td{padding-inline:3px}}
 @media(min-width:700px) and (min-height:501px){.pf-head{grid-template-columns:200px 1fr}}
 .pf-head p{margin:8px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -452,11 +450,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 
 /* office map */
 .office-map{display:grid;gap:28px clamp(28px,4vw,56px)}
-@media(min-width:1000px){.office-map{grid-template-columns:8fr 4fr;align-items:start}}
+@media(min-width:1000px){.office-map{grid-template-columns:minmax(0,8fr) minmax(0,4fr);align-items:start}}
 .mapscroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(var(--gut)*-1)}
 .mapscroll::-webkit-scrollbar{display:none}
 @media(min-width:760px){.mapscroll{margin-inline:0;overflow:visible}}
 .mapbox{position:relative;min-width:700px}
+@media(min-width:760px){.mapbox{min-width:0}.office-map .hint{display:none}}
+@media(min-width:760px) and (max-width:1231px){.pin[data-city=tiburon] span{transform:translateX(-58%)}}
 .mapbox img{width:100%}
 .pin{position:absolute;width:48px;height:48px;transform:translate(-50%,-50%);background:none;border:0;padding:0;color:var(--ink)}
 .pin i{display:block;width:18px;height:18px;margin:auto;border-radius:50%;background:var(--coral);border:3px solid var(--paper);box-shadow:0 0 0 2px var(--ink);transition:transform .2s}
@@ -558,6 +558,41 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .offices li{padding:24px 0 32px;border-top:1px solid var(--line)}
 .offices address{font-style:normal}
 .offices .now{margin:12px 0 0;font-variant-numeric:tabular-nums}.offices .now time{font-weight:400}
+
+/* with a mouse: rows of pills wrap, and strips that scroll sideways show a thin bar */
+@media(hover:hover) and (pointer:fine){.pills,.jump{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0;max-width:none}}
+@media(pointer:fine){.mapscroll,.art.swipe .track{scrollbar-width:thin}}
+
+/* the following menu keeps off the text: on a wide window it rests as a round button in the page margin and opens out when
+   pointed at or focused; on a touch screen it steps aside while the reader moves down */
+@media(min-width:1024px) and (hover:hover){
+  .toc{right:max(6px,calc((var(--gut) - 48px)/2))}
+  .toc:not([open]) summary:not(:hover):not(:focus-visible){width:48px;padding:0;justify-content:center;gap:0}
+  .toc:not([open]) summary:not(:hover):not(:focus-visible) :is(b,small){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+.toc{transition:transform .3s var(--ease),opacity .2s}
+@media(max-width:1023px),(hover:none){.toc.away:not([open]):not(:focus-within){transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}}
+
+/* the step above this section is pulled up over the picture, so a link to it stops a little earlier */
+@media(min-width:900px){#criteria{scroll-margin-top:64px}}
+
+/* directory: filters beside the list on a wide screen, folded above it on a narrow one */
+.filters summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;border-bottom:1px solid var(--line);cursor:pointer}
+.filters summary::-webkit-details-marker{display:none}
+.filters summary::after{content:"+";font-size:22px;font-weight:300}.filters[open] summary::after{content:"\2212"}
+@media(min-width:1000px){
+  .finddir{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:0 clamp(40px,5vw,88px);align-items:start}
+  .finddir .filters summary{display:none}
+  .finddir .facets{grid-template-columns:1fr;gap:26px;margin-top:8px}
+  .finddir .fbar{font-size:16px;min-height:44px;padding:8px 0 13px}
+  .finddir .dirbar{margin-top:12px;min-height:44px}
+  .finddir .dir{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+}
+@media(min-width:1000px) and (max-width:1239px){.finddir .dir{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dir a{display:block;margin:-13px 0 -14px;padding:13px 0 14px;color:inherit;text-decoration:none}
+.dir em{display:block;margin-top:4px;font-style:normal;font-size:14px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.find input::-webkit-search-cancel-button{-webkit-appearance:none;width:18px;height:18px;margin-left:12px;cursor:pointer;background:linear-gradient(45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)}
+.stories .more{margin-top:28px}
 
 /* motion: scenes drift, the stem grows. Nothing is hidden waiting for a scroll. */
 @view-transition{navigation:auto}
