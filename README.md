@@ -23,6 +23,18 @@ After changing the CSS or JavaScript, raise the `?v=` number in the pages so bro
 
 The font files hold weights 300 to 500 and western European letters only, to stay small. A name with other accents needs them cut again from the originals.
 
+## House style
+
+- Amounts in words: "$5 million", "$1 million to $50 million". "$2.1B" appears only as a display figure on the home page.
+- Regions and sectors exactly as the directory writes them, with "&" only inside those labels and in company names.
+- Product names: asset-backed facility, warehouse facility, royalty or revenue-based finance, loan book.
+- Process, not promise: anything after a first call is written as "if", never as an outcome.
+- Curly quotes and apostrophes, Australian spelling, no em dashes.
+
+## Accessibility
+
+Checked against WCAG 2.2 AA with axe at 390 and 1440 pixels wide, by keyboard, with text enlarged, in high-contrast themes and with reduced motion. When adding a control, give it a visible focus ring on every colour field and a 44 pixel target.
+
 ## Content rules
 
 - Facts come from PFG's public website. Quotes are word for word from its published case studies, with its compensation note.

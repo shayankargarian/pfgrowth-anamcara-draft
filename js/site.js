@@ -15,6 +15,10 @@
   const team = window.PFG_TEAM || [];
   const mate = (m, note, about = '') => `<a class="mate" href="team.html${esc(about)}#p-${m.slug}"><img src="assets/team-thumb/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
 
+  /* where scroll bars take up room, their width is kept as padding while a dialog or the menu locks the page */
+  const bar = () => { const h = document.documentElement; if (getComputedStyle(h).overflowY !== 'hidden') h.style.setProperty('--bar', innerWidth - h.clientWidth + 'px'); };
+  bar(); addEventListener('resize', bar); addEventListener('load', bar);
+
   /* header and phone menu */
   const hdr = $('.hdr'), menu = $('.menu'), burger = $('.burger');
   const stick = () => hdr.classList.toggle('stuck', scrollY > 8);

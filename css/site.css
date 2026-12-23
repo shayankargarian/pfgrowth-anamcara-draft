@@ -113,7 +113,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 .open .menu a[aria-current]{font-style:italic}
 .menu .btn{margin-top:32px}
 .open .menu{visibility:visible;opacity:1}
-.open,html:has(dialog[open]){overflow:hidden}
+.open,html:has(dialog[open]){overflow:hidden;padding-right:var(--bar,0px)}
 @media(orientation:landscape) and (max-height:500px){
   :root{--hdr:60px}.brand img{height:36px}
   .menu{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-content:start;padding-block:12px 24px}
@@ -609,6 +609,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:300;margin:0;text-wrap:balance}
 @media(max-height:640px) and (orientation:portrait){
   .menu{padding-block:14px calc(20px + env(safe-area-inset-bottom))}
   .menu a:not(.btn){font-size:27px;padding:9px 0}.menu .btn{margin-top:20px}
+}
+
+/* a phone on its side: inner pages show more than their heading on the first screen */
+@media(orientation:landscape) and (max-height:500px){
+  .phero{padding-top:22px;padding-bottom:20px}.phero h1{max-width:none}.phero .t1{font-size:38px}.phero .after{margin-top:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes veil{from{opacity:0}}
+  .profile::backdrop{animation:veil .3s ease-out}
 }
 
 /* motion: scenes drift, the stem grows. Nothing is hidden waiting for a scroll. */
