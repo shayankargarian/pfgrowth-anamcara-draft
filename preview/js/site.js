@@ -41,7 +41,7 @@
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { toggleMenu(false); burger.focus(); }
   });
-  matchMedia('(min-width:1024px)').addEventListener('change', () => toggleMenu(false));
+  matchMedia('(min-width:940px)').addEventListener('change', () => toggleMenu(false));
 
   /* long pages: a small menu that follows the reader, built from the page's own "on this page" links */
   const jump = $('.jump');
@@ -253,7 +253,7 @@
     if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
     if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
     /* beside the list on a wide screen; folded away above it on a narrow one, so results stay in view */
-    const fold = $('.filters'), sum = $('summary', fold), wide = matchMedia('(min-width:1000px)');
+    const fold = $('.filters'), sum = $('summary', fold), wide = matchMedia('(min-width:940px)');
     const lay = () => fold.open = wide.matches;
     wide.addEventListener('change', lay); lay();
     let all = false, said = $('#count').textContent, wait;
