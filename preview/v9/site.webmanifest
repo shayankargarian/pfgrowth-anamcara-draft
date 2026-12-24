@@ -1,0 +1,16 @@
+{
+  "name": "PFG internal mockup",
+  "short_name": "PFG mockup",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFADE",
+  "theme_color": "#FFFADE",
+  "icons": [
+    {
+      "src": "assets/brand/touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
