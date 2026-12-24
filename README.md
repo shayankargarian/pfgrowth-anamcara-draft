@@ -37,7 +37,7 @@ Checked against WCAG 2.2 AA with axe at 390 and 1440 pixels wide, by keyboard, w
 
 ## Folding phones
 
-Laid out for the page sizes WebKit publishes for iPhone Duo in Safari 27.1: 382 by 580 closed, 594 by 368 closed on its side, 669 by 867 open, 951 by 585 open in landscape, and 385 by 571 for each of two windows. The wide layouts start at 940 pixels for this reason. Added to the Home Screen, `site.webmanifest` opens the site without Safari's controls.
+Laid out for the page sizes WebKit publishes for iPhone Duo in Safari 27.1: 382 by 580 closed, 594 by 368 closed on its side, 669 by 867 open, 951 by 585 open in landscape, and 385 by 571 for each of two windows. The wide layouts start at 940 pixels for this reason. Two-column layouts start at 640 pixels, for the open phone held upright. Added to the Home Screen, `site.webmanifest` opens the site without Safari's controls.
 
 ## Content rules
 
