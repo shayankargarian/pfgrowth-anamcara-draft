@@ -1,0 +1,347 @@
+// Partners for Growth mockup: page behaviour. No dependencies.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const params = new URLSearchParams(location.search);
+  /* Safari throws if the address changes too often, so a missed update is fine */
+  const setUrl = u => { try { history.replaceState(null, '', u); } catch {} };
+  const setQuery = o => {
+    const q = new URLSearchParams(Object.entries(o).filter(([, v]) => v)).toString();
+    setUrl(location.pathname + (q ? '?' + q : '') + location.hash);
+  };
+  const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', on(b)));
+  const team = window.PFG_TEAM || [];
+  const mate = (m, note) => `<a class="mate" href="team.html#p-${m.slug}"><img src="assets/team-illustrated/${m.slug}.webp" alt="" width="52" height="64" loading="lazy"><span><b>${esc(m.name)}</b><span>${esc(note || m.title)}</span></span></a>`;
+
+  /* header and phone menu */
+  const hdr = $('.hdr'), menu = $('.menu'), burger = $('.burger');
+  const stick = () => hdr.classList.toggle('stuck', scrollY > 8);
+  addEventListener('scroll', stick, { passive: true }); stick();
+  const rest = $$('main, .ftr');
+  const toggleMenu = open => {
+    document.documentElement.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.inert = !open;
+    rest.forEach(x => x.inert = open);
+  };
+  toggleMenu(false);
+  burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  menu.addEventListener('click', e => e.target.closest('a') && toggleMenu(false));
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { toggleMenu(false); burger.focus(); }
+  });
+  matchMedia('(min-width:1024px)').addEventListener('change', () => toggleMenu(false));
+
+  /* hero film: the still paints first, the film loads after, and it can be paused */
+  const hero = $('.hero'), film = hero && $('video', hero);
+  if (film) {
+    const pause = $('.pause', hero);
+    if (calm || navigator.connection?.saveData) film.remove();
+    else {
+      const icon = () => {
+        pause.setAttribute('aria-label', film.paused ? 'Play background film' : 'Pause background film');
+        pause.innerHTML = film.paused ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg>';
+      };
+      film.addEventListener('playing', () => { hero.classList.add('playing'); pause.hidden = false; icon(); });
+      film.addEventListener('pause', icon);
+      pause.addEventListener('click', () => film.paused ? film.play() : film.pause());
+      const start = () => {
+        [['webm', 'video/webm'], ['mp4', 'video/mp4']].forEach(([k, type]) => film.append(Object.assign(document.createElement('source'), { src: film.dataset[k], type })));
+        film.load(); film.play().catch(() => {});
+      };
+      document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
+    }
+  }
+
+  /* repayment shapes: share of a 36-month loan outstanding */
+  const shape = $('.shape');
+  if (shape) {
+    const N = 36;
+    const S = {
+      even: { name: 'Even repayments', f: m => 100 * (1 - m / N) },
+      io: { name: 'Interest-only start', f: m => m <= 6 ? 100 : 100 * (1 - (m - 6) / 30) },
+      bullet: { name: 'Bullet', f: m => m < N ? 100 : 0 },
+      tranche: { name: 'Tranches', f: m => m < 9 ? 50 : 100 * (1 - (m - 9) / 27) }
+    };
+    const L = 44, R = 10, T = 12, B = 44;
+    let W = 720, H = 400;
+    const x = m => L + m / N * (W - L - R), y = v => T + (1 - v / 100) * (H - T - B);
+    const path = k => {
+      const p = [];
+      for (let m = 0; m <= N; m++) {
+        if (k === 'bullet' && m === N) p.push([x(m), y(100)]);
+        if (k === 'tranche' && m === 9) p.push([x(m), y(50)]);
+        p.push([x(m), y(S[k].f(m))]);
+      }
+      return 'M' + p.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L');
+    };
+    const plot = $('.plot', shape), picks = $$('.pick', shape), tip = $('.tip', shape);
+    let cur = 'even', at = 18;
+    const svg = $('svg', plot);
+    const draw = () => {
+      svg.innerHTML = [0, 50, 100].map(v => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${v}%</text>`).join('')
+        + [0, 12, 24, 36].map(m => `<text x="${x(m)}" y="${H - 16}" text-anchor="${m === 36 ? 'end' : m ? 'middle' : 'start'}">${m ? (W < 380 ? m + ' mo' : 'Month ' + m) : 'Closing'}</text>`).join('')
+        + `<path class="areaf" d="${path(cur)}L${x(N)} ${y(0)}L${x(0)} ${y(0)}Z"/>`
+        + Object.keys(S).filter(k => k !== cur).map(k => `<path class="ghost" d="${path(k)}"/>`).join('')
+        + `<path class="main" d="${path(cur)}"/><g class="hover" hidden></g>`;
+      picks.forEach(p => p.setAttribute('aria-pressed', p.dataset.k === cur));
+    };
+    const show = m => {
+      at = Math.max(0, Math.min(N, m));
+      const g = $('.hover', svg), v = S[cur].f(at);
+      g.removeAttribute('hidden');
+      g.innerHTML = `<line class="cross" x1="${x(at)}" x2="${x(at)}" y1="${T}" y2="${y(0)}"/><circle class="dot" r="6" cx="${x(at)}" cy="${y(v)}"/>`;
+      tip.hidden = false;
+      tip.innerHTML = `<div class="on"><span>${at ? 'Month ' + at : 'Closing'}</span></div>` + Object.entries(S).map(([k, s]) => `<div class="${k === cur ? 'on' : ''}"><span>${s.name}</span><b>${Math.round(s.f(at))}%</b></div>`).join('');
+      const px = x(at) / W * plot.clientWidth, w = tip.offsetWidth;
+      tip.style.left = (px + w + 20 > plot.clientWidth ? Math.max(0, px - w - 16) : px + 16) + 'px';
+    };
+    const hide = () => { tip.hidden = true; $('.hover', svg)?.setAttribute('hidden', ''); };
+    picks.forEach(p => p.addEventListener('click', () => { cur = p.dataset.k; draw(); hide(); }));
+    const read = e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) / r.width * W - L) / (W - L - R) * N)); };
+    svg.addEventListener('pointermove', read); svg.addEventListener('pointerdown', read);
+    /* a finger lifting off keeps the reading; a tap elsewhere clears it */
+    svg.addEventListener('pointerleave', e => e.pointerType === 'mouse' && hide());
+    addEventListener('pointerdown', e => e.target.closest('.plot') || hide());
+    svg.addEventListener('focus', () => show(at));
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (d) { e.preventDefault(); show(at + d); }
+    });
+    /* drawn at its real size, so the labels stay readable on a phone */
+    const fit = () => {
+      const w = Math.round(plot.clientWidth);
+      if (!w || w === W && svg.hasChildNodes()) return;
+      W = w; H = Math.round(Math.max(250, Math.min(420, w * .56)));
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
+      draw(); hide();
+    };
+    fit();
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(plot);
+  }
+
+  /* office map */
+  const map = $('.office-map');
+  if (map) {
+    const here = { tiburon: [], boston: ['Boston'], miami: ['Miami'], saopaulo: [], dubai: ['Dubai'], sydney: ['Sydney'] };
+    const pins = $$('.pin', map), cards = $$('.citycard', map);
+    cards.forEach(c => {
+      const who = team.filter(m => here[c.dataset.city].some(n => m.region.includes(n)));
+      if (who.length) $('.who', c).innerHTML = '<h4>People based here</h4><div class="mates">' + who.map(m => mate(m)).join('') + '</div>';
+    });
+    const pick = city => { press(pins, p => p.dataset.city === city); cards.forEach(c => c.hidden = c.dataset.city !== city); };
+    const centre = (city, behavior) => { const p = pins.find(p => p.dataset.city === city), box = $('.mapscroll', map); box.scrollTo({ left: p.offsetLeft - box.clientWidth / 2, behavior }); };
+    pins.forEach(p => p.addEventListener('click', () => {
+      pick(p.dataset.city); centre(p.dataset.city, calm ? 'auto' : 'smooth');
+      const c = cards.find(c => !c.hidden);
+      if (c.getBoundingClientRect().top > innerHeight - 160) c.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    }));
+    pick('sydney'); centre('sydney', 'auto');
+  }
+
+  /* open a story straight from a link such as portfolio.html#tabby */
+  const openStory = () => { const d = document.getElementById(location.hash.slice(1)); if (d?.matches('details')) d.open = true; };
+  addEventListener('hashchange', openStory); openStory();
+
+  /* directory: search, region and sector, all kept in the address bar */
+  const dir = $('.dir');
+  if (dir) {
+    const rows = $$('li', dir).map(el => ({ el, name: $('b', el).textContent.toLowerCase(), r: el.dataset.r.split('|'), s: el.dataset.s.split('|') }));
+    const q = $('#dq'), regs = $$('#freg .pill'), secs = $$('#fsec .pill'), count = $('#count'), more = $('#more'), clear = $('#clear'), none = $('#none');
+    const st = { region: params.get('region') || '', sector: params.get('sector') || '', q: params.get('q') || '' };
+    if (!regs.some(b => b.dataset.v === st.region)) st.region = '';
+    if (!secs.some(b => b.dataset.v === st.sector)) st.sector = '';
+    let all = false;
+    q.value = st.q;
+    const run = () => {
+      const t = st.q.trim().toLowerCase();
+      const hit = (x, skip) => (!t || x.name.includes(t)) && (skip === 'r' || !st.region || x.r.includes(st.region)) && (skip === 's' || !st.sector || x.s.includes(st.sector));
+      const on = rows.filter(x => hit(x));
+      dir.replaceChildren(...on.map(x => x.el));
+      const active = st.region || st.sector || t;
+      const short = !all && on.length > 48;
+      dir.classList.toggle('short', short);
+      more.hidden = !short; more.textContent = `Show all ${on.length} companies`;
+      clear.hidden = !active; none.hidden = on.length > 0;
+      count.textContent = on.length === 1 ? '1 company' : `${on.length} companies`;
+      press(regs, b => b.dataset.v === st.region); press(secs, b => b.dataset.v === st.sector);
+      regs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 'r') && (!b.dataset.v || x.r.includes(b.dataset.v))).length);
+      secs.forEach(b => $('small', b).textContent = rows.filter(x => hit(x, 's') && (!b.dataset.v || x.s.includes(b.dataset.v))).length);
+      setQuery(st);
+    };
+    regs.forEach(b => b.addEventListener('click', () => { st.region = b.dataset.v; all = false; run(); }));
+    secs.forEach(b => b.addEventListener('click', () => { st.sector = b.dataset.v; all = false; run(); }));
+    q.addEventListener('input', () => { st.q = q.value; all = false; run(); });
+    /* the Search key on a phone keyboard: put the keyboard away so the results show */
+    q.form.addEventListener('submit', () => q.blur());
+    more.addEventListener('click', () => { all = true; run(); const next = $$('li', dir)[40]; next.tabIndex = -1; next.focus({ preventScroll: true }); });
+    clear.addEventListener('click', () => { st.region = st.sector = st.q = q.value = ''; all = false; run(); q.focus(); });
+    run();
+  }
+
+  /* team: filters, photo toggle, profiles */
+  const grid = $('.team');
+  if (grid) {
+    const people = $$('.person', grid), by = Object.fromEntries(team.map(m => [m.slug, m]));
+    const tabs = $$('#fteam .pill'), num = $('#tcount');
+    const match = { all: () => true, deal: m => m.deal, ops: m => !m.deal };
+    let shown = people;
+    tabs.forEach(b => {
+      const f = match[b.dataset.v] || (m => m.deal && m.lend.includes(b.dataset.v));
+      $('small', b).textContent = team.filter(f).length;
+      b.addEventListener('click', () => {
+        shown = people.filter(p => { const ok = f(by[p.dataset.slug]); p.parentElement.hidden = !ok; return ok; });
+        press(tabs, t => t === b);
+        num.textContent = shown.length === 1 ? '1 person shown' : `${shown.length} people shown`;
+      });
+    });
+    const photo = $('#photos');
+    const src = slug => `assets/${photo.getAttribute('aria-pressed') === 'true' ? 'team' : 'team-illustrated'}/${slug}.webp`;
+    photo.addEventListener('click', () => {
+      photo.setAttribute('aria-pressed', photo.getAttribute('aria-pressed') !== 'true');
+      people.forEach(p => $('img', p).src = src(p.dataset.slug));
+    });
+    const dlg = $('#profile'), body = $('#pf-body');
+    let slug, opener;
+    const fill = s => {
+      slug = s; const m = by[s];
+      body.innerHTML = `<div class="pf-head"><div class="oval"><img src="${src(s)}" alt="" width="360" height="360"></div><div><h2 class="t2" id="pf-name">${esc(m.name)}</h2><p>${esc(m.title)}${m.region ? '<br>' + esc(m.region) : ''}</p></div></div>`
+        + (m.bio ? `<p>${esc(m.bio)}</p>` : '<p>Bio to come.</p>')
+        + (m.focus.length ? `<h3 class="t4">Focus</h3><ul class="chips">${m.focus.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '')
+        + (m.prior.length ? `<h3 class="t4">Before PFG</h3><p>${m.prior.map(esc).join(', ')}</p>` : '')
+        + `<div class="btns"><a class="btn solid" href="connect.html${m.lend[0] ? '?region=' + encodeURIComponent(m.lend[0]) : ''}">Contact PFG</a></div>`;
+      setUrl('#p-' + s);
+      dlg.scrollTop = 0;
+    };
+    const open = (s, from) => { if (!by[s]) return; opener = from; fill(s); dlg.showModal(); dlg.focus({ preventScroll: true }); };
+    const step = d => { const l = shown.map(p => p.dataset.slug); fill(l[(l.indexOf(slug) + d + l.length) % l.length]); };
+    people.forEach(p => p.addEventListener('click', () => open(p.dataset.slug, p)));
+    $('#pf-prev').addEventListener('click', () => step(-1));
+    $('#pf-next').addEventListener('click', () => step(1));
+    $('#pf-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => e.target === dlg && dlg.close());
+    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+    dlg.addEventListener('close', () => { setUrl(location.pathname + location.search); opener?.focus({ preventScroll: true }); });
+    const h = location.hash.match(/^#p-(.+)$/);
+    if (h) open(h[1], people.find(p => p.dataset.slug === h[1]));
+  }
+
+  /* who to talk to: people whose public bio covers the region, fintech specialists first for asset-backed needs */
+  const suggest = (region, abl) => {
+    const deal = team.filter(m => m.deal), local = deal.filter(m => m.lend.includes(region));
+    const order = abl
+      ? [...local.filter(m => m.fintech), ...deal.filter(m => m.fintech), ...local]
+      : [...local, ...deal.filter(m => /business development|president/i.test(m.title))];
+    return [...new Set(order)].slice(0, 4).map(m => {
+      const why = [m.lend.includes(region) && 'covers ' + region, abl && m.fintech && 'fintech and structured credit'].filter(Boolean).join(', ');
+      return mate(m, m.title + (why ? '. ' + why[0].toUpperCase() + why.slice(1) + '.' : ''));
+    }).join('');
+  };
+
+  /* facility finder */
+  const form = $('#finder');
+  if (form) {
+    const qs = $$('.fq', form), keys = qs.map(q => q.dataset.q), ans = {};
+    const step = $('.fstep'), bar = $('.fprog i'), res = $('#fresult'), back = $('#fback'), log = $$('.sofar li');
+    const label = k => $(`.fq[data-q=${k}] .opt[data-v="${CSS.escape(ans[k])}"]`, form)?.textContent;
+    let i = 0;
+    const paint = () => {
+      keys.forEach((k, j) => {
+        press($$('.opt', qs[j]), o => o.dataset.v === ans[k]);
+        const b = $('button', log[j]); $('b', b).textContent = label(k) || 'Not answered'; b.disabled = !ans[k];
+      });
+      setQuery(ans);
+    };
+    const go = (n, focus = true) => {
+      i = n; form.hidden = false; res.hidden = true;
+      qs.forEach((q, j) => q.classList.toggle('cur', j === n));
+      step.textContent = `Question ${n + 1} of ${qs.length}`;
+      bar.style.width = (n + 1) / (qs.length + 1) * 100 + '%';
+      back.hidden = n === 0;
+      paint();
+      if (focus) $('.opt[aria-pressed=true], .opt', qs[n]).focus({ preventScroll: true });
+    };
+    const verdict = () => {
+      const { stage, rev, use } = ans;
+      if (stage === 'lender' || use === 'book' || rev === 'assets') return {
+        abl: true, title: 'Asset-backed or warehouse facility',
+        why: 'Lenders and fintech originators often scale fastest with a facility that funds a specific pool of loans or receivables, and grows as the pool grows.' + (rev === 'lt5' ? ' A book under $5MM may be early for PFG’s usual range, so start with a conversation.' : ''),
+        fit: ['Asset portfolios of $5MM or more', 'Loans of $1 to 50MM', 'Expect questions on loan book performance, collections and first-loss capital']
+      };
+      if (stage === 'pre' || rev === 'lt5') return {
+        title: 'It may be early for debt', need: 'Whether debt suits us yet',
+        why: 'PFG usually backs companies with $5 to 150MM in revenue. Before revenue is established, equity is often the more patient option. A conversation now still helps you plan.',
+        fit: ['Growth debt is offered at any post-revenue stage', 'Signals that help: recurring revenue, healthy margins and a clear use for the money']
+      };
+      if (rev === 'gt150') return {
+        title: 'A tailored structure',
+        why: 'Above $150MM in revenue sits outside PFG’s usual published range, so the team would need to look at your situation directly.',
+        fit: ['Loans of $1 to 50MM', 'Term loans, lines of credit, royalty or revenue-based finance']
+      };
+      return {
+        title: 'Growth debt',
+        why: { acq: 'Growth debt can fund an acquisition while limiting dilution, sized to your trajectory.', buffer: 'Growth debt can provide a buffer for the unexpected, structured around your cash flow.' }[use] || 'Growth debt can fund product, sales and marketing or new markets, and is cheaper than equity.',
+        fit: ['Loans of $1 to 50MM for companies with $5 to 150MM in revenue', 'Term loans, lines of credit, royalty or revenue-based finance', 'Security over assets, warrants or conversion, and financial covenants are usual']
+      };
+    };
+    const result = (move = true) => {
+      const v = verdict();
+      paint();
+      const to = 'connect.html?' + new URLSearchParams({ region: ans.region, need: v.need || v.title });
+      res.innerHTML = `<div class="rcard"><h2 class="t2" tabindex="-1">${v.title}</h2><p class="lede">${v.why}</p><ul>${v.fit.map(f => `<li>${f}</li>`).join('')}</ul><div class="btns"><a class="btn hot" href="${esc(to)}">Contact PFG about this</a><button type="button" class="btn" id="fagain">Start again</button></div></div>
+        <h3 class="t3">People to talk to first</h3><div class="mates">${suggest(ans.region, v.abl)}</div>`;
+      form.hidden = true; res.hidden = false; step.textContent = 'Your indicative result'; bar.style.width = '100%';
+      $('#fagain').addEventListener('click', () => { keys.forEach(k => delete ans[k]); go(0); });
+      if (move) { $('h2', res).focus({ preventScroll: true }); $('.finder').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
+    };
+    qs.forEach((q, j) => $$('.opt', q).forEach(o => o.addEventListener('click', () => {
+      ans[keys[j]] = o.dataset.v;
+      const next = keys.findIndex(k => !ans[k]);
+      paint(); next < 0 ? result() : go(next);
+    })));
+    back.addEventListener('click', () => go(i - 1));
+    log.forEach((li, j) => $('button', li).addEventListener('click', () => go(j)));
+    keys.forEach((k, j) => { const v = params.get(k); if (v && $$('.opt', qs[j]).some(o => o.dataset.v === v)) ans[k] = v; });
+    const first = keys.findIndex(k => !ans[k]);
+    first < 0 ? result(false) : go(first, false);
+  }
+
+  /* contact form: checks the fields, then shows what would happen. Sends nothing. */
+  const contact = $('#contact');
+  if (contact) {
+    const region = $('#region'), msg = $('#message'), need = params.get('need');
+    if ([...region.options].some(o => o.value === params.get('region'))) region.value = params.get('region');
+    if (need) msg.value = `We would like to talk about: ${need.slice(0, 80)}. `;
+    const rules = {
+      name: v => v.trim() ? '' : 'Add your name so we know who to reply to.',
+      email: v => /^\S+@\S+\.\S+$/.test(v) ? '' : 'Add an email address like name@company.com.',
+      region: v => v ? '' : 'Choose the region you mainly operate in.'
+    };
+    const check = id => {
+      const el = $('#' + id), text = rules[id](el.value), err = $(`#${id}-err`);
+      err.textContent = text; err.hidden = !text; el.setAttribute('aria-invalid', !!text);
+      return !text;
+    };
+    Object.keys(rules).forEach(id => $('#' + id).addEventListener('input', () => $('#' + id).hasAttribute('aria-invalid') && check(id)));
+    contact.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = Object.keys(rules).filter(id => !check(id));
+      if (bad.length) return $('#' + bad[0]).focus();
+      const done = $('#done');
+      done.innerHTML = `<h2 class="t3" tabindex="-1">This is where the thank-you would appear</h2><p>Nothing was sent, because this is a design mockup. On a live site the enquiry would reach PFG’s general inbox and be passed to someone who covers ${esc(region.value)}, such as:</p><div class="mates">${suggest(region.value, /asset-backed/i.test(msg.value))}</div><button type="button" class="btn" id="again">Back to the form</button>`;
+      contact.hidden = true; done.hidden = false; $('h2', done).focus({ preventScroll: true }); done.scrollIntoView({ block: 'center' });
+      $('#again').addEventListener('click', () => { done.hidden = true; contact.hidden = false; $('#name').focus(); });
+    });
+  }
+
+  /* local time in each office */
+  const clocks = $$('.now[data-tz]');
+  if (clocks.length) {
+    const tick = () => clocks.forEach(c => c.textContent = new Intl.DateTimeFormat('en-AU', { timeZone: c.dataset.tz, weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date()));
+    tick(); setInterval(tick, 20000);
+  }
+})();
