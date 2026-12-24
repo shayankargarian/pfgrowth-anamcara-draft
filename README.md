@@ -18,6 +18,7 @@ python3 -m http.server 8000
 - `compare.html`: a review tool, not part of the site. It shows the previous version (`v7/`) or the original (`v1/`) beside the current pages, either side by side or under a divider you drag, at desktop, tablet or phone width, and keeps scrolling, links and filters in step. It needs to be opened through a web server (as above), not as a file.
 - `v1/`: an earlier version, frozen with its own assets.
 - `v7/`: the version from 23 December 2026 (commit `3689275`), frozen with its own assets so it can be compared with or restored over the pages at the root.
+- `v9/`: the pages at the root with a different front page picture and film, of technology companies instead of an orchard. It has its own assets and its own `compare.html`. `v9/ART.md` has the prompts and settings.
 
 After changing the CSS or JavaScript, raise the `?v=` number in the pages so browsers fetch the new file.
 
