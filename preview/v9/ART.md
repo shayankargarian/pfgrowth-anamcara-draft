@@ -4,7 +4,7 @@ How the picture in this version was made, so it can be repeated or changed.
 
 - Still: Google Nano Banana 3 through ElevenLabs, 16:9, 2K. Style references: `hero-orchard.webp`, `team-hubs.webp` and `work-with-us.webp` from the version at the root.
 - Touch-up: same model. Drew faces on the two people whose faces were blank and kept everything else.
-- Film: Kling 3.0 Pro through ElevenLabs, 8 seconds, 1080p, no sound, with the still as both first and last frame. The last half second is blended into the first, and the colour is matched to the still.
+- Film: Kling 3.0 Pro through ElevenLabs, 8 seconds, 1080p, no sound. Three clips, each with its picture as both first and last frame: the whole scene (used for the sky and street), a close-up of the terrace, drone and servers, and a close-up of the shop and founders. The close-ups are crops of the still, laid back over the whole scene so that all seven people move, with their timing staggered. The drone engineer uses both close-ups, one after the other. The colour is matched to the still.
 - The prompts and settings for the earlier artwork were not kept with it.
 
 ## Still
@@ -39,8 +39,20 @@ Change: only two faces that are currently blank. Give the engineer in the purple
 
 Keep: everything else exactly the same, including composition, framing, every person's pose, hair, skin tone and clothing, the buildings, sky, sun, dotted lines, colours and paper grain. Do not change the input aspect ratio. Match the original image seamlessly.
 
-## Film
+## Film: whole scene
 
 A flat paper-cut illustration of technology companies at work on city rooftops at dawn, brought gently to life. The camera is completely locked, with no zoom or pan. Everyone stays in place and makes small natural movements, then settles back into the starting pose. At the desk in front, the man in green types on the laptop while the woman in purple gestures as she talks. The green line on the monitor draws itself upward. The woman in coral taps her phone on the payment terminal and the shopkeeper smiles and nods. The engineer adjusts the drone on the workbench and its propellers spin briefly, then stop. The technician glances from the tablet to the servers, whose small lights blink. On the top terrace, the clinician talks to the patient on the screen. Small coral dots of light travel steadily along the cream dotted lines between the rooftops. Clouds drift very slowly, plant leaves sway. Calm, unhurried, seamless loop. Keep the flat illustrated style, paper grain and colours exactly as in the first frame.
 
 Negative prompt: camera movement, zoom, pan, cuts, morphing, new people, people leaving, extra fingers, distorted hands, flickering texture, photorealism, text, letters, sun moving
+
+## Film: terrace, drone and servers
+
+Flat paper-cut illustration. The camera is completely locked. There are exactly three people, and all three keep moving the whole time, from the first second to the last, with clear, visible gestures. 1) The woman in the white coat at the desk on the upper terrace is talking on a video call: she nods her head, lifts her hand off the desk and gestures towards the screen while she speaks, then lowers it back to the desk. 2) The man in the purple jumper on the left works on the drone: he leans in, his arms and hands move over it as he tightens a part, he tilts his head to check it, and the propellers spin. 3) The man in the green jacket beside the servers taps and swipes on his tablet, looks up at the server lights, then looks back down and shifts his weight. The small server lights blink. Leaves sway slightly. Everyone stays in their own place and finishes in the starting pose. Buildings, railings and dotted lines do not move. Keep the flat illustrated style, paper grain and colours exactly as in the first frame.
+
+Negative prompt: camera movement, zoom, pan, cuts, frozen people, still figures, morphing, new people, people walking away, extra fingers, extra arms, distorted hands, flickering texture, photorealism, text
+
+## Film: shop and founders
+
+Flat paper-cut illustration. The camera is completely locked. Everyone keeps moving the whole time, from the first second to the last, with clear, visible gestures. 1) The man in the green jumper at the desk types on the laptop with both hands, turns his head to look at the big monitor, nods, then looks back at the laptop and types again. 2) The woman in the purple jacket talks to him: her raised hand gestures up and down, she points at the chart, and her head moves as she speaks. 3) At the shop counter, the woman in the coral jumper lowers her phone to the payment terminal, taps it, then lifts it again and nods. 4) The shopkeeper in the apron smiles gently with a closed mouth, looks down at the terminal, moves her arm and nods back. On the monitor the green line draws itself upward. The man at the workbench above also moves his arms as he works on the drone. Leaves sway slightly. Everyone stays in their own place and finishes in the starting pose. Buildings, railings and dotted lines do not move. Keep the flat illustrated style, paper grain and colours exactly as in the first frame.
+
+Negative prompt: camera movement, zoom, pan, cuts, frozen people, still figures, morphing, new people, people walking away, extra fingers, extra arms, distorted hands, flickering texture, photorealism, text, wide open mouth
